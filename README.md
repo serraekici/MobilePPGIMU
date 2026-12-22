@@ -9,13 +9,15 @@ akademik bir araştırma uygulaması.
 
 ## Mevcut durum
 
-**Faz 1: altyapı ve temel ekranlar.** Uygulama henüz ölçüm yapmaz; kamera ve sensörler bağlı değildir.
+**Faz 2: kamera ve ham PPG.** Uygulama kameradan 60 saniyelik ham sinyal kaydeder ve çizer. Nabız hesaplamaz ve
+fiziksel cihazda henüz doğrulanmadı.
 Ayrıntı: [docs/PROGRESS.md](docs/PROGRESS.md)
 
 | Özellik | Durum |
 | --- | --- |
-| Ana ekran, hazırlık, canlı ölçüm iskeleti, geçmiş, kişisel referans, hakkında | Var |
-| Kamera ile PPG, IMU, BPM, SQI, füzyon, PRV | Planlandı (Faz 2–6) |
+| Ana ekran, hazırlık, canlı ölçüm, geçmiş, kişisel referans, hakkında | Var |
+| Kamera izni, flaş, parmak algılama, canlı ham PPG grafiği | Var, fiziksel cihaz testi bekliyor |
+| IMU, BPM, SQI, füzyon, PRV | Planlandı (Faz 3–6) |
 | Sonuç ekranı, kalıcı kayıt, CSV | Planlandı (Faz 7) |
 | Deneysel stres analizi | Yalnızca yeterli veri olursa (Faz 9) |
 

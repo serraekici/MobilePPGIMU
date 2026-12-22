@@ -10,7 +10,8 @@ Komut: `.\gradlew.bat :shared:testAndroidHostTest`
 | --- | --- | --- |
 | Vektör büyüklüğü, yapılandırma, kalite sınıfı, ölçüm durumları | 1 | Yazıldı |
 | Bellek içi repository ve liste ViewModel'i | 1 | Yazıldı |
-| YUV → RGB dönüşümü, durum geçişleri | 2 | Bekliyor |
+| YUV → RGB, parmak algılama, örnekleme hızı, grafik ölçekleme | 2 | Yazıldı |
+| Ölçüm durum geçişleri; iptal, hata ve zaman aşımında kameranın kapanması (sahte kamera) | 2 | Yazıldı |
 | Hareket sınıflandırması, eksik jiroskop | 3 | Bekliyor |
 | Senkronizasyon, filtre, tepe tespiti, BPM | 4 | Bekliyor |
 | SQI, adaptif filtre, geri dönüş kuralı | 5 | Bekliyor |

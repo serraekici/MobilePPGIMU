@@ -32,16 +32,21 @@ Kullanıcı işlemleri ters yönde, fonksiyon çağrısı olarak gider.
 | `domain/model`, `domain/repository` | Veri modelleri ve sözleşmeler | 1 |
 | `data/repository` | Repository uygulamaları | 1, 7 |
 | `presentation/*` | Ekranlar ve ViewModel'ler | 1 ve sonrası |
-| `sensor` | Kamera ve IMU için ortak arayüzler | 2–3 |
-| `signal/*` | Ön işleme, filtre, senkronizasyon, kalite, füzyon, tepe tespiti | 4–6 |
+| `sensor` | Kamera ve IMU için ortak arayüzler (`PpgCamera` hazır) | 2–3 |
+| `signal/*` | `MeasurementSession` ve kare işleme (hazır); filtre, senkronizasyon, füzyon, tepe tespiti | 2, 4–6 |
 
 Boş klasörler önceden oluşturulmadı; her biri ilk koduyla birlikte eklenecek.
 
-## Platforma özel kod (Faz 2–3 planı)
+## Platforma özel kod
 
-Ortak kod `sensor` içinde bir arayüz tanımlar ve örnekleri `Flow` olarak alır. Android uygulaması CameraX ve
-SensorManager ile, iOS uygulaması AVFoundation ve Core Motion ile bu arayüzü gerçekler. Analiz kodu verinin
-hangi telefondan geldiğini bilmez; bu sayede testlerde sentetik sinyal de verilebilir.
+`PpgCamera` arayüzü kareleri `Flow` olarak verir. Android bunu `CameraXPpgCamera` ile gerçekler; iOS (AVFoundation) Faz 8'de
+yazılacak. Ölçüm kodu verinin nereden geldiğini bilmez, bu yüzden testlerde sahte kamera kullanılabilir. IMU da
+Faz 3'te aynı düzende eklenecek.
+
+Ölçümün akışı: `CameraXPpgCamera` (kare → RGB) → `MeasurementSession` (durum makinesi) → `MeasurementViewModel` → ekran.
+
+Kamera akışı "soğuktur": dinlenmeye başlanınca kamera ve flaş açılır, dinleme herhangi bir nedenle bitince kapanır.
+Tamamlanma, iptal, hata ve arka plana geçiş için ayrı ayrı kapatma kodu yazmak gerekmez.
 
 ## Tasarım kararları
 
@@ -60,6 +65,7 @@ hangi telefondan geldiğini bilmez; bu sayede testlerde sentetik sinyal de veril
 | Android Gradle Plugin | 8.13.2 | Kurulu Android Studio 2025.2.3, AGP 9.0'a kadar destekliyor |
 | Kotlin | 2.3.21 | Uyumluluk tablosunda AGP 8.2.2–9.0.0 ve Gradle 9.3.0'a kadar destekli |
 | Compose Multiplatform | 1.10.3 | Kotlin 2.1.20 ve sonrasıyla uyumlu |
+| CameraX | 1.5.3 | compileSdk 36 ve AGP 8.13 ile derlendiği doğrulandı |
 | compileSdk / minSdk | 36 / 26 | SDK 36 kurulu; Android 8.0 ve sonrası destekleniyor |
 
 Bunlar bilerek en yeni sürümler değildir. Daha yeni AGP sürümleri Android Studio'nun da güncellenmesini gerektirir.

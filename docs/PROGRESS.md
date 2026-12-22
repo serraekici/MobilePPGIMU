@@ -4,8 +4,8 @@ Son güncelleme: 22 Aralık 2026
 
 | Faz | Durum |
 | --- | --- |
-| 1 – Kurulum ve mimari | Geliştirme tamamlandı, proje sahibinin onayı bekleniyor |
-| 2 – Kamera ve PPG | Başlanmadı |
+| 1 – Kurulum ve mimari | Tamamlandı ve `main` dalına birleştirildi |
+| 2 – Kamera ve PPG | Kod tamamlandı, **fiziksel cihaz doğrulaması bekliyor** |
 | 3 – IMU | Başlanmadı |
 | 4 – Sinyal işleme ve BPM | Başlanmadı |
 | 5 – Kalite ve füzyon | Başlanmadı |
@@ -13,6 +13,32 @@ Son güncelleme: 22 Aralık 2026
 | 7 – Sonuç ekranları ve veritabanı | Başlanmadı |
 | 8 – Deneysel değerlendirme ve iOS | Başlanmadı |
 | 9 – Deneysel stres analizi | Başlanmadı |
+
+## Faz 2
+
+**Tamamlanan**
+
+- [x] Kamera izni: verilmedi, reddedildi, engellendi (ayarlara yönlendirme).
+- [x] CameraX kare akışı, flaş kontrolü, pozlama kilidi, YUV → RGB dönüşümü.
+- [x] Parmak algılama, 3 saniyelik kararlılık süresi, 60 saniyelik kayıt, temas kaybında baştan başlama.
+- [x] Canlı ham PPG grafiği ve kayıt özeti (örnek sayısı, gerçek kare hızı, en uzun boşluk, temas oranı).
+- [x] Flaşı veya arka kamerası olmayan cihaz için açıklama.
+
+**Doğrulama**
+
+| Kontrol | Sonuç |
+| --- | --- |
+| Birim testleri | 27 test, 0 hata (sentetik veri ve sahte kamera) |
+| `:androidApp:assembleDebug`, `:shared:compileKotlinIosArm64` | Başarılı |
+| Emülatör: izin reddi ve engellenmesi | Çalıştı |
+| Emülatör: kamera iptalde, arka planda ve 30 saniyelik zaman aşımında kapanıyor | Kamera servis kaydından doğrulandı |
+
+**Doğrulanmayan (fiziksel cihaz gerekir)**
+
+- [ ] Başarı kriteri: gerçek parmaktan PPG zaman serisi.
+- [ ] Parmak algılama eşikleri, flaşın gerçekten açılıp kapanması, pozlama kilidinin etkisi.
+- [ ] Gerçek kare hızı, ısınma ve 60 saniyelik ölçümün cihazda tamamlanması.
+- [ ] Flaşsız cihaz ekranı.
 
 ## Faz 1
 
@@ -43,6 +69,6 @@ Son güncelleme: 22 Aralık 2026
 
 **Sonraki fazlara bırakılan**
 
-- Analiz ve sonuç ekranları gerçek veri gerektirdiği için Faz 2 ve 7'de eklenecek.
+- Analiz ve sonuç ekranları BPM hesabı gerektirdiği için Faz 4 ve 7'de eklenecek.
 - `SynchronizedSample`, `SignalQualityResult`, `FusionResult`, `PeakDetectionResult`, `PrvResult` gibi modeller,
   onları üreten algoritmalarla birlikte tanımlanacak.

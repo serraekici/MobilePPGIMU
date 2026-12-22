@@ -1,10 +1,41 @@
 # Algoritmalar
 
-> **Durum:** Bu belgedeki sinyal işleme algoritmalarının hiçbiri henüz kodlanmadı. Aşağıdakiler tasarım
-> planıdır. Kodda şu an yalnızca vektör büyüklüğü ve SQI skorunu sınıfa çevirme bulunuyor.
+> **Durum:** 0. bölümdeki kare işleme kodlandı ve sentetik verilerle test edildi; gerçek parmakla henüz denenmedi.
+> Diğer bölümler tasarım planıdır (vektör büyüklüğü ve SQI sınıflandırması dışında).
 
 "Köken" satırı üç değerden birini alır: **standart yöntem**, **literatürden esinlenme**, **tasarım tercihi**.
 Makalelerin tam metinleri henüz incelenmedi; ilgili fazda okunup bu belge güncellenecek.
+
+## 0. Kameradan ham PPG örneği (Faz 2, kodlandı)
+
+**YUV → RGB dönüşümü** (`YuvRoiAverager`)
+
+```text
+R = Y + 1.402 (V − 128)
+G = Y − 0.344136 (U − 128) − 0.714136 (V − 128)
+B = Y + 1.772 (U − 128)
+```
+
+- **Amaç:** Her kareyi, merkez bölgesinin (ROI) ortalama kırmızı, yeşil ve mavi değerine indirmek.
+- **Girdi / çıktı:** YUV_420_888 karesi / 0–255 arası üç ortalama ve doymuş piksel oranı.
+- **Parametreler:** ROI her kenarın 0,5'i; bir rengi 250 ve üzeri olan piksel doymuş sayılır.
+- **Köken:** Dönüşüm standart (tam aralıklı BT.601); ROI ve doygunluk sınırı tasarım tercihi.
+- **Sınırlılık:** Tam aralık varsayılır. Farklı renk aralığı kullanan cihazda değerler kayar.
+
+**Parmak algılama** (`FingerDetector`)
+
+- **Kural:** `R < 40` ve `R + G + B < 120` ise ışık yetersiz; `R / (R + G + B) < 0,5` ise parmak yok; piksellerin yarısından fazlası
+  doymuşsa çok parlak; diğer durumda temas iyi.
+- **Köken:** Tasarım tercihi. Dokunun yeşil ve maviyi kırmızıdan çok soğurmasına dayanır.
+- **Sınırlılık:** Eşikler gerçek cihazda ayarlanmadı. Kırmızı bir yüzey parmak sanılabilir.
+
+**Gerçek örnekleme hızı** (`computeSamplingStats`)
+
+- **Formül:** `hız = (N − 1) / (t_son − t_ilk)`; ayrıca ardışık kareler arasındaki en uzun boşluk.
+- **Köken:** Standart yöntem.
+
+**Pozlama kilidi:** Kararlılık süresinin ikinci yarısında otomatik pozlama ve beyaz dengesi, destekleyen cihazda
+sabitlenir. Tasarım tercihidir; sinyale etkisi fiziksel cihazda ölçülecek.
 
 ## 1. Hareket büyüklüğü
 

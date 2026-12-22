@@ -30,4 +30,4 @@ Güncel durum: [PROGRESS.md](PROGRESS.md)
 ## Ertelenen kararlar
 
 - **Veritabanı (Faz 7):** SQLDelight ve Room KMP, o günkü Kotlin sürümüyle uyumlarına göre karşılaştırılacak.
-- **Pozlama ve beyaz dengesi kilidi (Faz 2):** Cihaz desteği fiziksel telefonda görüldükten sonra.
+- **Pozlama ve beyaz dengesi kilidi:** Kodlandı; sinyali iyileştirip iyileştirmediği fiziksel cihazda karşılaştırılacak.
