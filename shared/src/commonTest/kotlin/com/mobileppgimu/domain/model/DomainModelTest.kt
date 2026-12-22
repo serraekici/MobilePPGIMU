@@ -63,7 +63,7 @@ class DomainModelTest {
             MeasurementState.Completed(syntheticResult("a")),
             MeasurementState.PoorQuality(InvalidReason.LOW_SIGNAL_QUALITY),
             MeasurementState.Cancelled,
-            MeasurementState.Error("test"),
+            MeasurementState.Error(MeasurementError.NO_FINGER),
         )
         assertTrue(active.all { it.isActive })
         assertTrue(inactive.none { it.isActive })
