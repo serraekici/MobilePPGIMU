@@ -1,0 +1,25 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+
+# Yerel yapılandırma ve gizli dosyalar
+local.properties
+*.jks
+*.keystore
+.env
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+
+# Dışa aktarılan ölçüm kayıtları kişisel sağlık verisi içerebilir
+/recordings/
