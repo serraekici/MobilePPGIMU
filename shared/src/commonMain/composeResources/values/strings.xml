@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Varsayılan dil Türkçe. İngilizce için aynı anahtarlarla values-en/strings.xml eklemek yeterli. -->
+<resources>
+    <string name="app_name">MobilePPGIMU</string>
+    <string name="action_back">Geri</string>
+    <string name="disclaimer">Bu uygulama akademik bir prototiptir. Tıbbi teşhis amacı taşımaz.</string>
+
+    <string name="label_bpm">Kalp atım hızı</string>
+    <string name="label_rmssd">RMSSD</string>
+    <string name="label_sdnn">SDNN</string>
+    <string name="label_sqi">Sinyal kalitesi (SQI)</string>
+    <string name="value_bpm">%1$d BPM</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="value_seconds">%1$d sn</string>
+    <string name="value_not_measured">Ölçülemedi</string>
+    <string name="value_no_data">Veri yok</string>
+
+    <string name="home_headline">Kalp sağlığı analizi</string>
+    <string name="home_description">Telefonun kamerası, flaşı ve hareket sensörleriyle, internet bağlantısı olmadan nabız analizi yapmayı hedefleyen bir araştırma uygulaması.</string>
+    <string name="home_start">Ölçümü Başlat</string>
+    <string name="home_history">Geçmiş Ölçümler</string>
+    <string name="home_baseline">Kişisel Referans</string>
+    <string name="home_about">Proje Hakkında</string>
+    <string name="home_last_measurement">Son ölçüm</string>
+    <string name="home_no_measurement">Henüz kayıtlı ölçüm yok.</string>
+
+    <string name="preparation_title">Ölçüme Hazırlık</string>
+    <string name="preparation_finger_title">Parmağınızı yerleştirin</string>
+    <string name="preparation_finger">Parmak ucunuzla arka kamerayı ve flaşı birlikte kapatın. Fazla baskı uygulamayın; baskı kan akışını azaltarak sinyali zayıflatır.</string>
+    <string name="preparation_still_title">Sabit durun</string>
+    <string name="preparation_still">Oturun, elinizi bir yere dayayın ve ölçüm boyunca telefonu hareket ettirmeyin. Flaş ısınır veya rahatsız ederse ölçümü iptal edin.</string>
+    <string name="preparation_status_title">Ölçüm bilgisi</string>
+    <string name="preparation_duration">Ölçüm süresi</string>
+    <string name="preparation_permission">Kamera izni</string>
+    <string name="preparation_permission_pending">Henüz istenmiyor</string>
+    <string name="preparation_begin">Ölçüme Başla</string>
+
+    <string name="live_title">Canlı Ölçüm</string>
+    <string name="live_not_ready_title">Ölçüm henüz kullanılamıyor</string>
+    <string name="live_not_ready">Bu sürümde kamera ve sensörler bağlı değil. Bu ekran yalnızca tasarım iskeletidir ve ölçüm yapmaz.</string>
+    <string name="live_signal">PPG sinyali</string>
+    <string name="live_signal_empty">Gösterilecek sinyal yok.</string>
+    <string name="live_status_title">Ölçüm durumu</string>
+    <string name="live_finger">Parmak teması</string>
+    <string name="live_motion">Hareket seviyesi</string>
+    <string name="live_quality">Sinyal kalitesi</string>
+    <string name="live_cancel">Ölçümü İptal Et</string>
+
+    <string name="history_title">Geçmiş Ölçümler</string>
+    <string name="history_empty_title">Kayıt yok</string>
+    <string name="history_empty">Kaydettiğiniz ölçümler burada listelenecek.</string>
+    <string name="history_item_title">Ölçüm</string>
+
+    <string name="baseline_title">Kişisel Referans</string>
+    <string name="baseline_values_title">Referans değerleriniz</string>
+    <string name="baseline_count">Geçerli referans ölçümü</string>
+    <string name="baseline_count_value">%1$d / %2$d</string>
+    <string name="baseline_how_title">Referans nasıl oluşturulur?</string>
+    <string name="baseline_how">Birkaç dakika oturarak dinlendikten sonra alınan en az %1$d kaliteli ölçüm hedeflenir. Tek bir ölçüm kişisel normal değer sayılmaz. Referans ölçümü bu sürümde henüz alınamıyor.</string>
+
+    <string name="about_title">Proje Hakkında</string>
+    <string name="about_ppg_title">PPG nedir?</string>
+    <string name="about_ppg">Fotopletismografi, dokudaki kan hacmi değişimini ışıkla izleme yöntemidir. Her kalp atımında parmaktaki kan miktarı değişir ve kameraya dönen ışık da buna bağlı olarak değişir.</string>
+    <string name="about_imu_title">IMU nedir?</string>
+    <string name="about_imu">Ataletsel ölçüm birimi, telefonun ivmeölçer ve jiroskop sensörleridir. Ölçüm sırasındaki telefon hareketini gösterirler; parmak basıncını doğrudan ölçemezler.</string>
+    <string name="about_prv_title">PRV nedir?</string>
+    <string name="about_prv">Nabız hızı değişkenliği, ardışık nabız atımları arasındaki sürelerin ne kadar değiştiğidir. ECG ile ölçülen kalp hızı değişkenliğiyle (HRV) aynı kabul edilmez.</string>
+    <string name="about_sqi_title">SQI nedir?</string>
+    <string name="about_sqi">Sinyal kalite indeksi, ölçümün ne kadar temiz olduğunu 0–100 arasında özetleyen deneysel bir skordur. Klinik güvenilirlik yüzdesi değildir.</string>
+    <string name="about_how_title">Sistem nasıl çalışacak?</string>
+    <string name="about_how">Kamera ve hareket sensörlerinin verileri ortak zaman ekseninde eşlenecek, filtrelenecek ve kalitesi değerlendirilecek. Kalite yeterliyse nabız hesaplanacak. Bu adımlar geliştirme aşamasındadır.</string>
+    <string name="about_limits_title">Sınırlılıklar</string>
+    <string name="about_limits">Uygulama tıbbi cihaz değildir, teşhis koymaz ve doğruluğu henüz referans bir cihazla değerlendirilmemiştir. Bu sürüm ölçüm yapmaz.</string>
+    <string name="about_privacy_title">Gizlilik</string>
+    <string name="about_privacy">Uygulama internet izni istemez ve hiçbir veriyi sunucuya göndermez. Bu sürüm kamera veya sensör verisi toplamaz.</string>
+    <string name="about_sources_title">Akademik kaynaklar</string>
+    <string name="about_sources">Yan vd. (2017), 10.2196/mhealth.7275\nBae vd. (2022), 10.1038/s43856-022-00102-x\nMather vd. (2024), 10.3389/fdgth.2024.1326511\nZhang vd. (2015), 10.1109/TBME.2014.2359372\nLee vd. (2022), 10.1016/j.cmpb.2022.107126\nTsai vd. (2025), 10.1063/5.0256590\nCharlton vd. (2022), 10.1152/ajpheart.00392.2021</string>
+</resources>
