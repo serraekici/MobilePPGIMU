@@ -5,12 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.mobileppgimu.App
+import com.mobileppgimu.AppContainer
+import com.mobileppgimu.sensor.CameraXPpgCamera
 
-/** Android'in açtığı tek ekran. Görevi, ortak Compose arayüzünü ([App]) göstermektir. */
+/** Android'in açtığı tek ekran. Android kamerasını oluşturup ortak Compose arayüzüne ([App]) verir. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { App() }
+        val camera = CameraXPpgCamera(this, targetFps = AppContainer.config.targetCameraFps)
+        setContent { App(camera) }
     }
 }

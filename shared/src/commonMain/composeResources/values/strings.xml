@@ -32,14 +32,10 @@
     <string name="preparation_status_title">Ölçüm bilgisi</string>
     <string name="preparation_duration">Ölçüm süresi</string>
     <string name="preparation_permission">Kamera izni</string>
-    <string name="preparation_permission_pending">Henüz istenmiyor</string>
     <string name="preparation_begin">Ölçüme Başla</string>
 
     <string name="live_title">Canlı Ölçüm</string>
-    <string name="live_not_ready_title">Ölçüm henüz kullanılamıyor</string>
-    <string name="live_not_ready">Bu sürümde kamera ve sensörler bağlı değil. Bu ekran yalnızca tasarım iskeletidir ve ölçüm yapmaz.</string>
     <string name="live_signal">PPG sinyali</string>
-    <string name="live_signal_empty">Gösterilecek sinyal yok.</string>
     <string name="live_status_title">Ölçüm durumu</string>
     <string name="live_finger">Parmak teması</string>
     <string name="live_motion">Hareket seviyesi</string>
@@ -70,9 +66,61 @@
     <string name="about_how_title">Sistem nasıl çalışacak?</string>
     <string name="about_how">Kamera ve hareket sensörlerinin verileri ortak zaman ekseninde eşlenecek, filtrelenecek ve kalitesi değerlendirilecek. Kalite yeterliyse nabız hesaplanacak. Bu adımlar geliştirme aşamasındadır.</string>
     <string name="about_limits_title">Sınırlılıklar</string>
-    <string name="about_limits">Uygulama tıbbi cihaz değildir, teşhis koymaz ve doğruluğu henüz referans bir cihazla değerlendirilmemiştir. Bu sürüm ölçüm yapmaz.</string>
+    <string name="about_limits">Uygulama tıbbi cihaz değildir, teşhis koymaz ve doğruluğu henüz referans bir cihazla değerlendirilmemiştir. Bu sürüm yalnızca ham kamera sinyalini gösterir, nabız hesaplamaz.</string>
     <string name="about_privacy_title">Gizlilik</string>
-    <string name="about_privacy">Uygulama internet izni istemez ve hiçbir veriyi sunucuya göndermez. Bu sürüm kamera veya sensör verisi toplamaz.</string>
+    <string name="about_privacy">Uygulama internet izni istemez ve hiçbir veriyi sunucuya göndermez. Kamera görüntüleri saklanmaz; her kareden yalnızca ortalama renk değerleri çıkarılır.</string>
     <string name="about_sources_title">Akademik kaynaklar</string>
     <string name="about_sources">Yan vd. (2017), 10.2196/mhealth.7275\nBae vd. (2022), 10.1038/s43856-022-00102-x\nMather vd. (2024), 10.3389/fdgth.2024.1326511\nZhang vd. (2015), 10.1109/TBME.2014.2359372\nLee vd. (2022), 10.1016/j.cmpb.2022.107126\nTsai vd. (2025), 10.1063/5.0256590\nCharlton vd. (2022), 10.1152/ajpheart.00392.2021</string>
+    <string name="action_home">Ana Sayfaya Dön</string>
+    <string name="value_fps">%1$d kare/sn</string>
+    <string name="value_percent">%%%1$d</string>
+    <string name="value_not_available_yet">Henüz eklenmedi</string>
+
+    <string name="preparation_finger_no_flash">Parmak ucunuzla arka kamerayı tamamen kapatın ve elinizi parlak bir ışığa doğru tutun. Fazla baskı uygulamayın.</string>
+    <string name="preparation_flash">Flaş</string>
+    <string name="flash_present">Var</string>
+    <string name="flash_absent">Yok</string>
+    <string name="flash_absent_title">Bu cihazda arka flaş yok</string>
+    <string name="flash_absent_info">Ölçüm yalnızca parmağınızdan geçen ortam ışığıyla denenebilir. Sinyal zayıf olabilir veya parmağınız algılanmayabilir. Daha iyi sonuç için flaşlı bir telefon kullanın.</string>
+    <string name="permission_granted">Verildi</string>
+    <string name="permission_not_granted">Verilmedi</string>
+    <string name="permission_blocked">Engellendi</string>
+    <string name="permission_blocked_title">Kamera izni gerekli</string>
+    <string name="permission_blocked_info">Ölçüm için kamera izni gerekir. İzin penceresi artık açılamadığı için izni uygulama ayarlarından vermelisiniz. Görüntüler kaydedilmez.</string>
+    <string name="preparation_allow_camera">Kamera İznini Ver</string>
+    <string name="preparation_open_settings">Ayarları Aç</string>
+    <string name="title_no_camera">Kamera bulunamadı</string>
+
+    <string name="live_preparing">Kamera hazırlanıyor.</string>
+    <string name="live_waiting_finger">Parmağınızı arka kameranın üzerine yerleştirin.</string>
+    <string name="live_stabilizing">Parmak algılandı. Sabit tutun, kamera ışığa uyum sağlıyor.</string>
+    <string name="live_measuring">Ölçüm sürüyor. Parmağınızı ve telefonu sabit tutun.</string>
+    <string name="live_recorded">Kayıt tamamlandı.</string>
+    <string name="live_cancelled">Ölçüm durduruldu.</string>
+    <string name="live_error_title">Ölçüm tamamlanamadı</string>
+    <string name="live_restart">Tekrar Ölç</string>
+    <string name="live_signal_empty">Sinyal, ölçüm başlayınca burada görünecek.</string>
+    <string name="live_signal_description">Ham kırmızı kanal sinyalinin zamana göre grafiği</string>
+
+    <string name="contact_good">İyi</string>
+    <string name="contact_saturated">Çok parlak</string>
+    <string name="contact_none">Algılanmadı</string>
+    <string name="contact_too_dark">Işık yetersiz</string>
+
+    <string name="error_no_camera">Bu cihazda kullanılabilir bir arka kamera yok, bu yüzden ölçüm yapılamaz.</string>
+    <string name="error_camera_in_use">Kamera başka bir uygulama tarafından kullanılıyor. O uygulamayı kapatıp tekrar deneyin.</string>
+    <string name="error_camera_failed">Kamera açılamadı. Tekrar deneyin; sorun sürerse telefonu yeniden başlatın.</string>
+    <string name="error_torch_failed">Flaş açılamadı. Telefon ısındıysa soğumasını bekleyip tekrar deneyin.</string>
+    <string name="error_no_frames">Kameradan görüntü gelmiyor. Tekrar deneyin.</string>
+    <string name="error_no_finger">Parmağınız algılanmadı. Kamerayı tamamen kapattığınızdan emin olup tekrar deneyin.</string>
+    <string name="error_permission">Kamera izni verilmemiş. Geri dönüp izin verin.</string>
+
+    <string name="recording_title">Ham kayıt özeti</string>
+    <string name="recording_count">Örnek sayısı</string>
+    <string name="recording_duration">Süre</string>
+    <string name="recording_fps">Gerçek kare hızı</string>
+    <string name="recording_gap">En uzun boşluk</string>
+    <string name="recording_contact">Parmak teması olan kareler</string>
+    <string name="recording_saturated">Çok parlak kareler</string>
+    <string name="recording_next">Nabız hesaplama henüz eklenmedi. Bu kayıt saklanmaz.</string>
 </resources>

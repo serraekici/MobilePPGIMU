@@ -18,6 +18,17 @@ data class MeasurementConfig(
     val mediumQualityThreshold: Double = 60.0,
     val highQualityThreshold: Double = 80.0,
     val requiredBaselineMeasurements: Int = 3,
+    /** Parmak yerleştikten sonra kameranın ışığa alışması için beklenen süre. */
+    val stabilizationSeconds: Int = 3,
+    /** Parmak bu süre boyunca algılanmazsa flaş boşuna yanmasın diye ölçüm durur. */
+    val fingerWaitTimeoutSeconds: Int = 30,
+    /** Ölçüm sırasında bundan uzun temas kaybında kayıt silinir ve baştan başlanır. */
+    val fingerLossToleranceMillis: Int = 1_000,
+    /** İlk kare için tanınan süre. Kameranın ilk açılışı bazı cihazlarda birkaç saniye sürer. */
+    val cameraStartTimeoutSeconds: Int = 15,
+    /** İlk kareden sonra bu süre boyunca kare gelmezse hata verilir. */
+    val frameTimeoutSeconds: Int = 5,
+    val fingerThresholds: FingerThresholds = FingerThresholds(),
 ) {
     init {
         require(durationSeconds > 0) { "Ölçüm süresi pozitif olmalı" }
@@ -38,6 +49,15 @@ data class MeasurementConfig(
                 highQualityThreshold <= 100,
         ) { "Kalite eşikleri 0–100 aralığında ve artan sırada olmalı" }
         require(requiredBaselineMeasurements > 0) { "En az bir referans ölçümü gerekir" }
+        require(
+            listOf(
+                stabilizationSeconds,
+                fingerWaitTimeoutSeconds,
+                cameraStartTimeoutSeconds,
+                frameTimeoutSeconds,
+            ).all { it > 0 },
+        ) { "Bekleme süreleri pozitif olmalı" }
+        require(fingerLossToleranceMillis >= 0) { "Temas kaybı toleransı negatif olamaz" }
     }
 
     /** 0–100 arası SQI skorunu kalite sınıfına çevirir. */
@@ -50,6 +70,16 @@ data class MeasurementConfig(
         }
     }
 }
+
+/** Parmak algılama eşikleri. DENEYSEL: fiziksel cihazlarda ayarlanması gerekir. */
+data class FingerThresholds(
+    /** Kırmızı kanal bundan düşükse görüntü değerlendirilemeyecek kadar karanlıktır (0–255). */
+    val minRed: Double = 40.0,
+    /** Kırmızının toplam ışıktaki payı. Beyaz yüzeyde yaklaşık 0,33 olur, parmakta belirgin yükselir. */
+    val minRedShare: Double = 0.5,
+    /** Piksellerin bu oranından fazlası doymuşsa nabız dalgasının tepesi kesilebilir. */
+    val maxSaturatedFraction: Double = 0.5,
+)
 
 enum class QualityLevel { LOW, MEDIUM, HIGH }
 

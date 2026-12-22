@@ -13,8 +13,10 @@ import com.mobileppgimu.presentation.history.HistoryScreen
 import com.mobileppgimu.presentation.history.MeasurementListViewModel
 import com.mobileppgimu.presentation.home.HomeScreen
 import com.mobileppgimu.presentation.measurement.LiveMeasurementScreen
+import com.mobileppgimu.presentation.measurement.MeasurementViewModel
 import com.mobileppgimu.presentation.measurement.PreparationScreen
 import com.mobileppgimu.presentation.theme.AppTheme
+import com.mobileppgimu.sensor.PpgCamera
 import kotlinx.serialization.Serializable
 
 // Ekran adresleri. Metin yerine tip kullanıldığı için yanlış yazılan bir adres derlenmez.
@@ -36,9 +38,10 @@ private object BaselineRoute
 @Serializable
 private object AboutRoute
 
-/** Android ve iOS'un ortak giriş noktası: tema ve ekranlar arası geçiş haritası. */
+/** Android ve iOS'un ortak giriş noktası: tema ve ekranlar arası geçiş haritası.
+ * [camera] platforma özel olduğu için dışarıdan verilir. */
 @Composable
-fun App() {
+fun App(camera: PpgCamera) {
     AppTheme {
         val navController = rememberNavController()
         val config = AppContainer.config
@@ -58,14 +61,17 @@ fun App() {
             composable<PreparationRoute> {
                 PreparationScreen(
                     durationSeconds = config.durationSeconds,
+                    hasCamera = camera.hasRearCamera,
+                    hasFlash = camera.hasFlash,
                     onBegin = { navController.open(LiveMeasurementRoute) },
                     onBack = goBack,
                 )
             }
             composable<LiveMeasurementRoute> {
                 LiveMeasurementScreen(
+                    viewModel = viewModel { MeasurementViewModel(camera, config) },
                     durationSeconds = config.durationSeconds,
-                    onCancel = { navController.popBackStack(HomeRoute, inclusive = false) },
+                    onHome = { navController.popBackStack(HomeRoute, inclusive = false) },
                     onBack = goBack,
                 )
             }
