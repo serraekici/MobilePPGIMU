@@ -32,9 +32,10 @@ class RhythmEstimator(private val lowHz: Double, private val highHz: Double) {
         val frequency = frequencies[peak]
         val similarity = similarityAfter(signal, rateHz / frequency)
         // Nabız dalgasının ikinci harmoniği temel frekanstan güçlü olabilir. O durumda sinyal, bulunan
-        // periyodun iki katı sonrasına belirgin biçimde daha çok benzer.
+        // periyodun iki katı sonrasına belirgin biçimde daha çok benzer ve temel frekansta da güç bulunur.
+        // İkinci koşul olmasaydı, nabza karışan başka bir ritim nabzı yarıya düşmüş gösterebilirdi.
         val half = frequency / 2
-        if (half >= lowHz) {
+        if (half >= lowHz && powerAt(windowed, half, rateHz) >= 0.1 * powers[peak]) {
             val halfSimilarity = similarityAfter(signal, rateHz / half)
             if (halfSimilarity > similarity + 0.2) return Rhythm(half, halfSimilarity)
         }

@@ -34,6 +34,8 @@ class SyntheticSignal(
     /** Birim ivme ve birim açısal hızın PPG'ye eklediği bozulma. Nabız genliği yaklaşık 2'dir. */
     val accelerationArtifact: Double = 0.0,
     val rotationArtifact: Double = 0.0,
+    /** Bozulmanın hareketin karesiyle ilişkili payı. Doğrusal bir süzgeç bu kısmı silemez. */
+    val nonlinearArtifact: Double = 0.0,
     val pulseAmplitude: Double = 2.0,
     val withGyroscope: Boolean = true,
     /** Kaydedilmemiş (kayıp) kareler. */
@@ -69,7 +71,8 @@ class SyntheticSignal(
         val samples = times.map { t ->
             // Işık nabızla azalır; yavaş sürüklenme (DC) ve hareket bozulması eklenir.
             val change = -pulseAmplitude * pulse(t) + 5 * sin(2 * PI * 0.05 * t) +
-                accelerationArtifact * accelerationAt(t - 0.03) + rotationArtifact * rotationAt(t - 0.03)
+                accelerationArtifact * accelerationAt(t - 0.03) + rotationArtifact * rotationAt(t - 0.03) +
+                nonlinearArtifact * accelerationAt(t - 0.03).let { it * it }
             PpgSample(
                 timestampNanos = nanos(t),
                 red = 200 + change + noise * gaussian(),

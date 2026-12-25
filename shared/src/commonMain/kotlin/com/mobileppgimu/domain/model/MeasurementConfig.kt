@@ -107,6 +107,34 @@ data class ProcessingConfig(
     val maxIntervalMillis: Double = 1_500.0,
     /** Bir aralık, komşularının medyanından bu orandan fazla saparsa hatalı atım sayılır. */
     val maxIntervalDeviation: Double = 0.25,
+    /** Sonuç üretmek için gereken kabul edilmiş sinyal süresi ve geçerli aralık sayısı. */
+    val minAcceptedSeconds: Double = 30.0,
+    val minValidIntervals: Int = 15,
+    /** Atım aralıkları ile spektrumun verdiği nabız bu orandan fazla ayrışırsa sonuç reddedilir. */
+    val maxBpmDisagreement: Double = 0.1,
+    /** Tek bir pencerenin nabzı genel sonuçtan en fazla bu oranda sapabilir. */
+    val maxWindowBpmDeviation: Double = 0.25,
+    val qualityWeights: QualityWeights = QualityWeights(),
+    val nlms: NlmsConfig = NlmsConfig(),
+)
+
+/** SQI bileşenlerinin ağırlıkları. DENEYSEL tasarım tercihidir. */
+data class QualityWeights(
+    val periodicity: Double = 0.30,
+    val beatConsistency: Double = 0.25,
+    val optical: Double = 0.15,
+    val motion: Double = 0.15,
+    val completeness: Double = 0.15,
+)
+
+/** Uyarlanır hareket süzgecinin parametreleri. DENEYSEL tasarım tercihidir. */
+data class NlmsConfig(
+    /** Öğrenme adımı. Büyük değer hızlı öğrenir ama nabzın kendisini de silmeye başlar. */
+    val stepSize: Double = 0.03,
+    /** Her örnek için kaç önceki ve sonraki hareket örneğine bakılır. */
+    val tapRadius: Int = 2,
+    /** Kayıt üzerinden kaç kez geçilir; ilk geçişler yalnızca öğrenmek içindir. */
+    val passes: Int = 3,
 )
 
 enum class QualityLevel { LOW, MEDIUM, HIGH }

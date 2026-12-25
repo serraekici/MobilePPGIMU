@@ -7,6 +7,9 @@ enum class InvalidReason {
     INSUFFICIENT_BEATS,
     DATA_GAPS,
     OUT_OF_PHYSIOLOGICAL_RANGE,
+
+    /** Cihaz, nabız dalgasını çözemeyecek kadar az kare üretti. */
+    LOW_SAMPLING_RATE,
 }
 
 /**
