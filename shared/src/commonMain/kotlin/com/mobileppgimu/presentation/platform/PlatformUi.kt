@@ -22,6 +22,10 @@ class CameraPermission(
 @Composable
 expect fun rememberCameraPermission(): CameraPermission
 
+/** Kullanıcının seçtiği yere metin dosyası kaydeder. İlk değer dosya adı, ikincisi içeriktir. */
+@Composable
+expect fun rememberTextFileSaver(): (fileName: String, content: String) -> Unit
+
 /** Ekranda olduğu sürece telefonun uykuya geçmesini engeller; ekran kapanırsa ölçüm yarıda kalır. */
 @Composable
 expect fun KeepScreenOn()

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.mobileppgimu.domain.model.MeasurementResult
 import com.mobileppgimu.resources.Res
 import com.mobileppgimu.resources.action_back
+import com.mobileppgimu.resources.action_dismiss
 import com.mobileppgimu.resources.label_bpm
 import com.mobileppgimu.resources.label_rmssd
 import com.mobileppgimu.resources.label_sqi
@@ -33,6 +35,12 @@ import com.mobileppgimu.resources.value_bpm
 import com.mobileppgimu.resources.value_ms
 import com.mobileppgimu.resources.value_not_measured
 import kotlin.math.roundToInt
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,6 +119,40 @@ fun measuredValueText(value: Double?, format: StringResource): String =
     } else {
         stringResource(format, value.roundToInt())
     }
+
+private val dateTimeFormat = LocalDateTime.Format {
+    day()
+    char('.')
+    monthNumber()
+    char('.')
+    year()
+    char(' ')
+    hour()
+    char(':')
+    minute()
+}
+
+/** Telefonun saat diliminde "25.12.2026 14:05" biçimi. */
+fun formatDateTime(timestampMillis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): String =
+    Instant.fromEpochMilliseconds(timestampMillis).toLocalDateTime(zone).format(dateTimeFormat)
+
+/** Geri alınamayan işlemlerden önce onay ister. */
+@Composable
+fun ConfirmDialog(text: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { Text(text) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onDismiss()
+                    onConfirm()
+                },
+            ) { Text(confirmLabel) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_dismiss)) } },
+    )
+}
 
 /** Ana ekrandaki son ölçüm ve geçmiş listesi aynı özeti kullanır. */
 @Composable

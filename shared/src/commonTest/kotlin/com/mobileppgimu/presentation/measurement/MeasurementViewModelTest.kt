@@ -1,6 +1,10 @@
 package com.mobileppgimu.presentation.measurement
 
+import com.mobileppgimu.FakeMeasurementRepository
+import com.mobileppgimu.SyntheticSignal
 import com.mobileppgimu.domain.model.MeasurementConfig
+import com.mobileppgimu.domain.model.MeasurementKind
+import com.mobileppgimu.domain.model.QualityLevel
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
 import com.mobileppgimu.domain.model.AccelerometerSample
@@ -86,7 +90,41 @@ class MeasurementViewModelTest {
         }
     }
 
-    private fun viewModel(camera: PpgCamera) = MeasurementViewModel(camera, motion, MeasurementConfig())
+    /** SENTETİK kaydı kamera gibi kare kare oynatır. İlk 5 saniye kararlılık süresi içindir. */
+    private fun playback(source: SyntheticSignal): Flow<PpgFrame> = flow {
+        for (sample in source.recording().samples) {
+            emit(PpgFrame(sample, saturatedFraction = 0.0))
+            delay(33)
+        }
+        awaitCancellation()
+    }
+
+    private val repository = FakeMeasurementRepository()
+
+    private fun viewModel(camera: PpgCamera, kind: MeasurementKind = MeasurementKind.NORMAL) =
+        MeasurementViewModel(camera, motion, repository, MeasurementConfig(), kind, analysisDispatcher = dispatcher)
+
+    @Test
+    fun pulseIsAnalyzedAndSavedOnlyOnRequest() = runTest(dispatcher) {
+        val camera = FakeCamera(playback(SyntheticSignal(heartHz = 1.2, seconds = 70)))
+        val viewModel = viewModel(camera, MeasurementKind.BASELINE)
+        viewModel.start()
+        advanceTimeBy(30_000)
+        assertEquals(QualityLevel.HIGH, viewModel.uiState.value.quality)
+        advanceTimeBy(45_000)
+
+        val result = assertIs<MeasurementState.Completed>(viewModel.uiState.value.state).result
+        assertEquals(72.0, result.bpm!!, 1.0)
+        assertEquals(MeasurementKind.BASELINE, result.kind)
+        assertFalse(camera.isOpen)
+        assertTrue(repository.results.value.isEmpty())
+
+        viewModel.save()
+        viewModel.save()
+        runCurrent()
+        assertEquals(listOf(result), repository.results.value)
+        assertTrue(viewModel.uiState.value.isSaved)
+    }
 
     @Test
     fun completesAndClosesCamera() = runTest(dispatcher) {
@@ -99,8 +137,10 @@ class MeasurementViewModelTest {
         assertEquals(MotionLevel.LOW, viewModel.uiState.value.motionLevel)
 
         advanceTimeBy(60_000)
-        assertIs<MeasurementState.Recorded>(viewModel.uiState.value.state)
         runCurrent()
+        // Sahte parmak sabit renktir, nabız içermez; bu yüzden değer gösterilmemelidir.
+        val result = assertIs<MeasurementState.PoorQuality>(viewModel.uiState.value.state).result
+        assertEquals(null, result.bpm)
         assertFalse(camera.isOpen || motion.isOpen)
         assertTrue(viewModel.uiState.value.recentSamples.isNotEmpty())
     }

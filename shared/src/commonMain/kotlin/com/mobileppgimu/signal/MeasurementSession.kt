@@ -77,6 +77,14 @@ class MeasurementSession(private val config: MeasurementConfig) {
         return motionAnalyzer.analyze(recent)
     }
 
+    /** Canlı kalite göstergesi için kaydın son [seconds] saniyesi. O kadar kayıt birikmediyse `null`. */
+    fun recentRecording(seconds: Int): PpgRecording? {
+        val end = recorded.lastOrNull()?.timestampNanos ?: return null
+        val start = end - seconds * NANOS_PER_SECOND
+        if (recorded.first().timestampNanos > start) return null
+        return recordingOf(recorded.count { it.timestampNanos >= start }, start, end)
+    }
+
     fun onFrame(frame: PpgFrame): MeasurementState {
         val now = frame.sample.timestampNanos
         // Tekrarlanan veya geriye giden zaman damgası hız hesabını bozar, kare atlanır.
@@ -138,18 +146,21 @@ class MeasurementSession(private val config: MeasurementConfig) {
 
         val elapsedSeconds = ((now - phaseStartNanos) / NANOS_PER_SECOND).toInt()
         state = if (elapsedSeconds >= config.durationSeconds) {
-            MeasurementState.Recorded(
-                PpgRecording(
-                    samples = recorded.toList(),
-                    stats = computeSamplingStats(recorded.map { it.timestampNanos }),
-                    contacts = contacts.toList(),
-                    motion = motionSamples.filter { it.timestampNanos in phaseStartNanos..now },
-                    clocksAligned = clocksAligned,
-                ),
-            )
+            MeasurementState.Recorded(recordingOf(recorded.size, phaseStartNanos, now))
         } else {
             MeasurementState.Measuring(elapsedSeconds, config.durationSeconds)
         }
+    }
+
+    private fun recordingOf(sampleCount: Int, startNanos: Long, endNanos: Long): PpgRecording {
+        val samples = recorded.takeLast(sampleCount)
+        return PpgRecording(
+            samples = samples,
+            stats = computeSamplingStats(samples.map { it.timestampNanos }),
+            contacts = contacts.takeLast(sampleCount),
+            motion = motionSamples.filter { it.timestampNanos in startNanos..endNanos },
+            clocksAligned = clocksAligned,
+        )
     }
 
     private companion object {

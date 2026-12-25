@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mobileppgimu.presentation.components.AppScreen
 import com.mobileppgimu.presentation.components.InfoCard
+import com.mobileppgimu.presentation.components.LabeledValue
 import com.mobileppgimu.presentation.components.MeasurementSummary
+import com.mobileppgimu.presentation.components.formatDateTime
 import com.mobileppgimu.presentation.history.MeasurementListViewModel
 import com.mobileppgimu.resources.Res
 import com.mobileppgimu.resources.app_name
@@ -25,6 +27,7 @@ import com.mobileppgimu.resources.home_history
 import com.mobileppgimu.resources.home_last_measurement
 import com.mobileppgimu.resources.home_no_measurement
 import com.mobileppgimu.resources.home_start
+import com.mobileppgimu.resources.result_date
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -36,7 +39,7 @@ fun HomeScreen(
     onOpenAbout: () -> Unit,
 ) {
     val measurements by viewModel.measurements.collectAsStateWithLifecycle()
-    val latest = measurements.firstOrNull()
+    val latest = measurements?.firstOrNull()
 
     AppScreen(title = stringResource(Res.string.app_name)) {
         Text(stringResource(Res.string.home_headline), style = MaterialTheme.typography.headlineMedium)
@@ -56,6 +59,7 @@ fun HomeScreen(
             if (latest == null) {
                 Text(stringResource(Res.string.home_no_measurement))
             } else {
+                LabeledValue(stringResource(Res.string.result_date), formatDateTime(latest.timestampMillis))
                 MeasurementSummary(latest)
             }
         }

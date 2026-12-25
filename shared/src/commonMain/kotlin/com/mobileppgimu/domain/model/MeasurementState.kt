@@ -14,11 +14,13 @@ sealed interface MeasurementState {
     data object Stabilizing : MeasurementState
     data class Measuring(val elapsedSeconds: Int, val totalSeconds: Int) : MeasurementState
 
-    /** Ham kayıt tamamlandı, henüz analiz edilmedi. Faz 4'te bunu [Analyzing] izleyecek. */
+    /** Ham kayıt tamamlandı. Kamera kapanınca bunu [Analyzing] izler. */
     data class Recorded(val recording: PpgRecording) : MeasurementState
-    data object Analyzing : MeasurementState
+    data class Analyzing(val progress: Float) : MeasurementState
     data class Completed(val result: MeasurementResult) : MeasurementState
-    data class PoorQuality(val reason: InvalidReason) : MeasurementState
+
+    /** Analiz bitti ama güvenilir bir sonuç üretilemedi. [result] yalnızca nedeni ve kaliteyi taşır. */
+    data class PoorQuality(val result: MeasurementResult) : MeasurementState
     data object Cancelled : MeasurementState
     data class Error(val reason: MeasurementError) : MeasurementState
 }
@@ -40,7 +42,7 @@ val MeasurementState.isActive: Boolean
         MeasurementState.WaitingForFinger,
         MeasurementState.Stabilizing,
         is MeasurementState.Measuring,
-        MeasurementState.Analyzing,
+        is MeasurementState.Analyzing,
         -> true
 
         MeasurementState.Idle,

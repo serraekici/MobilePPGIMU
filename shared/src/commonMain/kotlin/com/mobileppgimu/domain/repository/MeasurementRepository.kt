@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Ölçüm kayıtlarına erişim sözleşmesi. Ekranlar yalnızca bu arayüzü bilir; verinin bellekte mi
- * veritabanında mı durduğunu bilmez. Faz 7'de veritabanına geçerken ekranlar değişmeyecek.
+ * veritabanında mı durduğunu bilmez.
  */
 interface MeasurementRepository {
     /** En yeni ölçüm en başta olacak şekilde kayıtlar. Her değişiklikte yeni liste yayımlar. */
@@ -17,4 +17,7 @@ interface MeasurementRepository {
     suspend fun delete(id: String)
 
     suspend fun deleteAll()
+
+    /** Kişisel referansı sıfırlar: ölçümler geçmişte kalır ama artık referansa katılmaz. */
+    suspend fun clearBaseline()
 }

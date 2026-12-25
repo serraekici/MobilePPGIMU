@@ -40,23 +40,40 @@ fun toChartPoints(samples: List<PpgSample>, minRange: Double = 1.0): List<Offset
     }
 }
 
+/** Değerleri eşit aralıklı noktalara çevirir. En az [minRange] birimlik dikey aralık kullanılır. */
+fun valuesToChartPoints(values: List<Double>, minRange: Double): List<Offset> {
+    if (values.size < 2) return emptyList()
+    val range = (values.max() - values.min()).coerceAtLeast(minRange)
+    val middle = (values.max() + values.min()) / 2
+    return values.mapIndexed { i, value ->
+        Offset(x = i.toFloat() / values.lastIndex, y = (0.5 - (value - middle) / range).toFloat())
+    }
+}
+
 @Composable
 fun SignalChart(samples: List<PpgSample>, description: String) {
-    val points = remember(samples) { toChartPoints(samples) }
+    LineChart(remember(samples) { toChartPoints(samples) }, description)
+}
+
+/** 0–1 aralığındaki noktaları çizgiyle birleştirir. */
+@Composable
+fun LineChart(points: List<Offset>, description: String, showDots: Boolean = false) {
     val color = MaterialTheme.colorScheme.primary
     val path = remember { Path() }
 
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(if (showDots) 96.dp else 160.dp)
             .semantics { contentDescription = description },
     ) {
+        val margin = 4.dp.toPx() // Uçtaki noktalar kesilmesin.
         path.reset()
         points.forEachIndexed { index, point ->
-            val x = point.x * size.width
-            val y = point.y * size.height
+            val x = margin + point.x * (size.width - 2 * margin)
+            val y = margin + point.y * (size.height - 2 * margin)
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            if (showDots) drawCircle(color, radius = margin, center = Offset(x, y))
         }
         drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }

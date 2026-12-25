@@ -1,0 +1,45 @@
+-- Bir deney: tek ham kayıt üzerinde beş yöntemin sonucu ve isteğe bağlı referans nabız.
+CREATE TABLE experiment (
+    id TEXT NOT NULL PRIMARY KEY,
+    timestampMillis INTEGER NOT NULL,
+    scenario TEXT NOT NULL,
+    deviceName TEXT NOT NULL,
+    algorithmVersion TEXT NOT NULL,
+    referenceBpm REAL,
+    referenceDevice TEXT NOT NULL,
+    samplingRateHz REAL,
+    -- Beklenen karelerin kayıp oranı (0-1).
+    frameLoss REAL NOT NULL
+);
+
+CREATE TABLE methodResult (
+    experimentId TEXT NOT NULL,
+    method TEXT NOT NULL,
+    bpm REAL,
+    signalQualityScore REAL,
+    qualityBeforeFusion REAL,
+    validBeatCount INTEGER NOT NULL,
+    rejectedBeatCount INTEGER NOT NULL,
+    coverage REAL NOT NULL,
+    invalidReason TEXT,
+    analysisMillis REAL NOT NULL,
+    PRIMARY KEY (experimentId, method)
+);
+
+selectExperiments:
+SELECT * FROM experiment ORDER BY timestampMillis DESC;
+
+selectMethodResults:
+SELECT * FROM methodResult ORDER BY experimentId, method;
+
+saveExperiment:
+INSERT OR REPLACE INTO experiment VALUES ?;
+
+saveMethodResult:
+INSERT OR REPLACE INTO methodResult VALUES ?;
+
+deleteExperiment:
+DELETE FROM experiment WHERE id = ?;
+
+deleteMethodResults:
+DELETE FROM methodResult WHERE experimentId = ?;

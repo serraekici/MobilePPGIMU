@@ -1,0 +1,36 @@
+-- Ölçüm özetleri. Ham kamera görüntüsü ve ham sensör kaydı saklanmaz.
+CREATE TABLE measurement (
+    id TEXT NOT NULL PRIMARY KEY,
+    timestampMillis INTEGER NOT NULL,
+    durationSeconds INTEGER NOT NULL,
+    bpm REAL,
+    meanPpiMs REAL,
+    rmssdMs REAL,
+    sdnnMs REAL,
+    signalQualityScore REAL,
+    validBeatCount INTEGER NOT NULL,
+    rejectedBeatCount INTEGER NOT NULL,
+    motionLevel TEXT,
+    invalidReason TEXT,
+    algorithmVersion TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    coverage REAL NOT NULL,
+    samplingRateHz REAL,
+    -- Grafik için en iyi pencerenin dalgası, virgülle ayrılmış.
+    waveform TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM measurement ORDER BY timestampMillis DESC;
+
+save:
+INSERT OR REPLACE INTO measurement VALUES ?;
+
+delete:
+DELETE FROM measurement WHERE id = ?;
+
+deleteAll:
+DELETE FROM measurement;
+
+clearBaseline:
+UPDATE measurement SET kind = 'NORMAL' WHERE kind = 'BASELINE';

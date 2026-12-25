@@ -1,6 +1,7 @@
 package com.mobileppgimu.presentation.history
 
-import com.mobileppgimu.data.repository.InMemoryMeasurementRepository
+import com.mobileppgimu.FakeMeasurementRepository
+import com.mobileppgimu.domain.model.MeasurementKind
 import com.mobileppgimu.syntheticResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -25,12 +26,29 @@ class MeasurementListViewModelTest {
 
     @Test
     fun startsEmptyAndFollowsRepository() = runTest {
-        val repository = InMemoryMeasurementRepository()
-        val viewModel = MeasurementListViewModel(repository)
+        val repository = FakeMeasurementRepository()
+        val viewModel = MeasurementListViewModel(repository, requiredBaselineCount = 3)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.measurements.collect {} }
 
         assertEquals(emptyList(), viewModel.measurements.value)
         repository.save(syntheticResult("a"))
-        assertEquals(listOf("a"), viewModel.measurements.value.map { it.id })
+        assertEquals(listOf("a"), viewModel.measurements.value?.map { it.id })
+
+        viewModel.delete("a")
+        assertEquals(emptyList(), viewModel.measurements.value)
+    }
+
+    @Test
+    fun baselineAppearsAfterEnoughMeasurementsAndCanBeReset() = runTest {
+        val repository = FakeMeasurementRepository()
+        val viewModel = MeasurementListViewModel(repository, requiredBaselineCount = 3)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.baseline.collect {} }
+
+        for (id in listOf("a", "b", "c")) repository.save(syntheticResult(id).copy(kind = MeasurementKind.BASELINE))
+        assertEquals(60.0, viewModel.baseline.value.bpm)
+
+        viewModel.resetBaseline()
+        assertEquals(0, viewModel.baseline.value.validMeasurementCount)
+        assertEquals(3, repository.results.value.size)
     }
 }

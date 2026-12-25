@@ -13,17 +13,20 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mobileppgimu.domain.model.BaselineProfile
 import com.mobileppgimu.domain.model.FingerContact
+import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
 import com.mobileppgimu.domain.model.MotionLevel
-import com.mobileppgimu.domain.model.PpgRecording
 import com.mobileppgimu.domain.model.isActive
 import com.mobileppgimu.presentation.components.AppScreen
 import com.mobileppgimu.presentation.components.InfoCard
 import com.mobileppgimu.presentation.components.LabeledValue
 import com.mobileppgimu.presentation.components.SignalChart
 import com.mobileppgimu.presentation.platform.KeepScreenOn
+import com.mobileppgimu.presentation.result.ResultContent
+import com.mobileppgimu.presentation.result.label
 import com.mobileppgimu.resources.Res
 import com.mobileppgimu.resources.action_home
 import com.mobileppgimu.resources.contact_good
@@ -37,6 +40,7 @@ import com.mobileppgimu.resources.error_no_finger
 import com.mobileppgimu.resources.error_no_frames
 import com.mobileppgimu.resources.error_permission
 import com.mobileppgimu.resources.error_torch_failed
+import com.mobileppgimu.resources.live_analyzing
 import com.mobileppgimu.resources.live_cancel
 import com.mobileppgimu.resources.live_cancelled
 import com.mobileppgimu.resources.live_error_title
@@ -46,7 +50,6 @@ import com.mobileppgimu.resources.live_measuring
 import com.mobileppgimu.resources.live_motion
 import com.mobileppgimu.resources.live_preparing
 import com.mobileppgimu.resources.live_quality
-import com.mobileppgimu.resources.live_recorded
 import com.mobileppgimu.resources.live_restart
 import com.mobileppgimu.resources.live_signal
 import com.mobileppgimu.resources.live_signal_description
@@ -55,35 +58,25 @@ import com.mobileppgimu.resources.live_stabilizing
 import com.mobileppgimu.resources.live_status_title
 import com.mobileppgimu.resources.live_title
 import com.mobileppgimu.resources.live_waiting_finger
-import com.mobileppgimu.resources.motion_level_high
-import com.mobileppgimu.resources.motion_level_low
-import com.mobileppgimu.resources.motion_level_moderate
-import com.mobileppgimu.resources.recording_contact
-import com.mobileppgimu.resources.recording_count
-import com.mobileppgimu.resources.recording_duration
-import com.mobileppgimu.resources.recording_fps
-import com.mobileppgimu.resources.recording_gap
-import com.mobileppgimu.resources.recording_next
-import com.mobileppgimu.resources.recording_saturated
-import com.mobileppgimu.resources.recording_title
-import com.mobileppgimu.resources.value_fps
-import com.mobileppgimu.resources.value_ms
+import com.mobileppgimu.resources.result_save
+import com.mobileppgimu.resources.result_saved
+import com.mobileppgimu.resources.result_title
 import com.mobileppgimu.resources.value_no_data
-import com.mobileppgimu.resources.value_not_available_yet
-import com.mobileppgimu.resources.value_percent
 import com.mobileppgimu.resources.value_seconds
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LiveMeasurementScreen(
     viewModel: MeasurementViewModel,
-    durationSeconds: Int,
+    config: MeasurementConfig,
+    baseline: BaselineProfile,
     onHome: () -> Unit,
     onBack: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val state = uiState.state
+    val result = uiState.result
+    val durationSeconds = config.durationSeconds
 
     // Ekran ilk açıldığında başlar. İptalden sonra kendiliğinden yeniden başlamaz.
     LaunchedEffect(viewModel) {
@@ -93,8 +86,13 @@ fun LiveMeasurementScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.cancel() }
     if (state.isActive) KeepScreenOn()
 
-    AppScreen(title = stringResource(Res.string.live_title), onBack = onBack) {
-        if (state.isActive) {
+    AppScreen(
+        title = stringResource(if (result == null) Res.string.live_title else Res.string.result_title),
+        onBack = onBack,
+    ) {
+        if (state is MeasurementState.Analyzing) {
+            LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
+        } else if (state.isActive) {
             val elapsed = (state as? MeasurementState.Measuring)?.elapsedSeconds ?: 0
             Text(
                 stringResource(Res.string.value_seconds, durationSeconds - elapsed),
@@ -105,20 +103,19 @@ fun LiveMeasurementScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Text(state.message(), style = MaterialTheme.typography.titleMedium)
-        if (state.isActive && uiState.motionLevel == MotionLevel.HIGH) {
+        state.message()?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+        if (state.isActive && state !is MeasurementState.Analyzing && uiState.motionLevel == MotionLevel.HIGH) {
             Text(stringResource(Res.string.live_hold_still), color = MaterialTheme.colorScheme.error)
         }
 
-        when (state) {
-            is MeasurementState.Recorded -> RecordingCard(state.recording)
-            is MeasurementState.Error -> InfoCard(stringResource(Res.string.live_error_title)) {
-                Text(state.reason.message())
-            }
-            else -> Unit
+        if (state is MeasurementState.Error) {
+            InfoCard(stringResource(Res.string.live_error_title)) { Text(state.reason.message()) }
+        }
+        if (result != null) {
+            ResultContent(result, result.signalQualityScore?.let(config::qualityLevelOf), baseline)
         }
 
-        if (state.isActive || state is MeasurementState.Recorded) {
+        if (state.isActive) {
             InfoCard(stringResource(Res.string.live_signal)) {
                 if (uiState.recentSamples.size < 2) {
                     Text(stringResource(Res.string.live_signal_empty))
@@ -129,11 +126,10 @@ fun LiveMeasurementScreen(
         }
 
         if (state.isActive) {
-            val notYet = stringResource(Res.string.value_not_available_yet)
             InfoCard(stringResource(Res.string.live_status_title)) {
                 LabeledValue(stringResource(Res.string.live_finger), uiState.contact.label())
                 LabeledValue(stringResource(Res.string.live_motion), uiState.motionLevel.label())
-                LabeledValue(stringResource(Res.string.live_quality), notYet)
+                LabeledValue(stringResource(Res.string.live_quality), uiState.quality.label())
             }
             OutlinedButton(
                 onClick = {
@@ -143,7 +139,12 @@ fun LiveMeasurementScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(Res.string.live_cancel)) }
         } else if (state != MeasurementState.Idle) {
-            Button(onClick = viewModel::start, modifier = Modifier.fillMaxWidth()) {
+            if (result != null) {
+                Button(onClick = viewModel::save, enabled = !uiState.isSaved, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (uiState.isSaved) Res.string.result_saved else Res.string.result_save))
+                }
+            }
+            OutlinedButton(onClick = viewModel::start, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.live_restart))
             }
             OutlinedButton(onClick = onHome, modifier = Modifier.fillMaxWidth()) {
@@ -154,44 +155,15 @@ fun LiveMeasurementScreen(
 }
 
 @Composable
-private fun RecordingCard(recording: PpgRecording) {
-    val stats = recording.stats
-    val noData = stringResource(Res.string.value_no_data)
-    InfoCard(stringResource(Res.string.recording_title)) {
-        LabeledValue(stringResource(Res.string.recording_count), stats.sampleCount.toString())
-        LabeledValue(
-            stringResource(Res.string.recording_duration),
-            stringResource(Res.string.value_seconds, stats.durationSeconds.roundToInt()),
-        )
-        LabeledValue(
-            stringResource(Res.string.recording_fps),
-            stats.samplesPerSecond?.let { stringResource(Res.string.value_fps, it.roundToInt()) } ?: noData,
-        )
-        LabeledValue(
-            stringResource(Res.string.recording_gap),
-            stats.longestGapMillis?.let { stringResource(Res.string.value_ms, it.roundToInt()) } ?: noData,
-        )
-        LabeledValue(stringResource(Res.string.recording_contact), percent(recording.contactFraction))
-        LabeledValue(stringResource(Res.string.recording_saturated), percent(recording.saturatedFrameFraction))
-        Text(stringResource(Res.string.recording_next), style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-private fun percent(fraction: Double): String =
-    stringResource(Res.string.value_percent, (fraction * 100).roundToInt())
-
-@Composable
-private fun MeasurementState.message(): String = when (this) {
+private fun MeasurementState.message(): String? = when (this) {
     MeasurementState.Idle, MeasurementState.Preparing -> stringResource(Res.string.live_preparing)
     MeasurementState.WaitingForFinger -> stringResource(Res.string.live_waiting_finger)
     MeasurementState.Stabilizing -> stringResource(Res.string.live_stabilizing)
     is MeasurementState.Measuring -> stringResource(Res.string.live_measuring)
-    is MeasurementState.Recorded -> stringResource(Res.string.live_recorded)
+    is MeasurementState.Recorded, is MeasurementState.Analyzing -> stringResource(Res.string.live_analyzing)
     MeasurementState.Cancelled, is MeasurementState.Error -> stringResource(Res.string.live_cancelled)
     MeasurementState.PermissionRequired -> stringResource(Res.string.error_permission)
-    // Analiz durumları Faz 4'ten önce oluşmaz.
-    MeasurementState.Analyzing, is MeasurementState.Completed, is MeasurementState.PoorQuality -> ""
+    is MeasurementState.Completed, is MeasurementState.PoorQuality -> null
 }
 
 @Composable
@@ -202,16 +174,6 @@ private fun FingerContact?.label(): String = stringResource(
         FingerContact.NONE -> Res.string.contact_none
         FingerContact.SATURATED -> Res.string.contact_saturated
         FingerContact.GOOD -> Res.string.contact_good
-    },
-)
-
-@Composable
-fun MotionLevel?.label(): String = stringResource(
-    when (this) {
-        null -> Res.string.value_no_data
-        MotionLevel.LOW -> Res.string.motion_level_low
-        MotionLevel.MODERATE -> Res.string.motion_level_moderate
-        MotionLevel.HIGH -> Res.string.motion_level_high
     },
 )
 

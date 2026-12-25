@@ -55,13 +55,13 @@ class DomainModelTest {
             MeasurementState.WaitingForFinger,
             MeasurementState.Stabilizing,
             MeasurementState.Measuring(elapsedSeconds = 1, totalSeconds = 60),
-            MeasurementState.Analyzing,
+            MeasurementState.Analyzing(0f),
         )
         val inactive = listOf(
             MeasurementState.Idle,
             MeasurementState.PermissionRequired,
             MeasurementState.Completed(syntheticResult("a")),
-            MeasurementState.PoorQuality(InvalidReason.LOW_SIGNAL_QUALITY),
+            MeasurementState.PoorQuality(syntheticResult("test")),
             MeasurementState.Cancelled,
             MeasurementState.Error(MeasurementError.NO_FINGER),
         )

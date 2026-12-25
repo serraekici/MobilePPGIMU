@@ -1,16 +1,28 @@
 package com.mobileppgimu
 
-import com.mobileppgimu.data.repository.InMemoryMeasurementRepository
+import app.cash.sqldelight.db.SqlDriver
+import com.mobileppgimu.data.database.PpgDatabase
+import com.mobileppgimu.data.repository.SqlMeasurementRepository
 import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.repository.MeasurementRepository
+import com.mobileppgimu.sensor.MotionSensors
+import com.mobileppgimu.sensor.PpgCamera
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * Uygulamanın bağımlılıklarını tek yerde kurar (elle dependency injection).
  * Proje bu boyuttayken Koin gibi bir kütüphaneye gerek yok.
  *
- * `object` olduğu için süreç boyunca tektir: ekran döndüğünde kayıtlar kaybolmaz.
+ * Kamera, sensör ve veritabanı sürücüsü platforma özeldir; Android ve iOS kendi nesnelerini verir.
+ * Süreç boyunca tek örnek kullanılmalıdır, çünkü veritabanı bağlantısını tutar.
  */
-object AppContainer {
-    val config: MeasurementConfig = MeasurementConfig()
-    val measurementRepository: MeasurementRepository = InMemoryMeasurementRepository()
+class AppContainer(
+    val camera: PpgCamera,
+    val motionSensors: MotionSensors,
+    databaseDriver: SqlDriver,
+    databaseDispatcher: CoroutineDispatcher,
+    val config: MeasurementConfig,
+) {
+    private val database = PpgDatabase(databaseDriver)
+    val measurementRepository: MeasurementRepository = SqlMeasurementRepository(database, databaseDispatcher)
 }

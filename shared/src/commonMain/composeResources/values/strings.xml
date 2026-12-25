@@ -45,14 +45,13 @@
     <string name="history_title">Geçmiş Ölçümler</string>
     <string name="history_empty_title">Kayıt yok</string>
     <string name="history_empty">Kaydettiğiniz ölçümler burada listelenecek.</string>
-    <string name="history_item_title">Ölçüm</string>
 
     <string name="baseline_title">Kişisel Referans</string>
     <string name="baseline_values_title">Referans değerleriniz</string>
     <string name="baseline_count">Geçerli referans ölçümü</string>
     <string name="baseline_count_value">%1$d / %2$d</string>
     <string name="baseline_how_title">Referans nasıl oluşturulur?</string>
-    <string name="baseline_how">Birkaç dakika oturarak dinlendikten sonra alınan en az %1$d kaliteli ölçüm hedeflenir. Tek bir ölçüm kişisel normal değer sayılmaz. Referans ölçümü bu sürümde henüz alınamıyor.</string>
+    <string name="baseline_how">Birkaç dakika oturarak dinlendikten sonra alınan en az %1$d kaliteli ölçüm hedeflenir. Tek bir ölçüm kişisel normal değer sayılmaz. Değerler bu ölçümlerin medyanıdır.</string>
 
     <string name="about_title">Proje Hakkında</string>
     <string name="about_ppg_title">PPG nedir?</string>
@@ -63,18 +62,16 @@
     <string name="about_prv">Nabız hızı değişkenliği, ardışık nabız atımları arasındaki sürelerin ne kadar değiştiğidir. ECG ile ölçülen kalp hızı değişkenliğiyle (HRV) aynı kabul edilmez.</string>
     <string name="about_sqi_title">SQI nedir?</string>
     <string name="about_sqi">Sinyal kalite indeksi, ölçümün ne kadar temiz olduğunu 0–100 arasında özetleyen deneysel bir skordur. Klinik güvenilirlik yüzdesi değildir.</string>
-    <string name="about_how_title">Sistem nasıl çalışacak?</string>
-    <string name="about_how">Kamera ve hareket sensörlerinin verileri ortak zaman ekseninde eşlenecek, filtrelenecek ve kalitesi değerlendirilecek. Kalite yeterliyse nabız hesaplanacak. Bu adımlar geliştirme aşamasındadır.</string>
+    <string name="about_how_title">Sistem nasıl çalışır?</string>
+    <string name="about_how">Kamera ve hareket sensörlerinin verileri ortak zaman ekseninde eşlenir ve süzülür. Kayıt 10 saniyelik pencerelere ayrılır, her pencerenin kalitesi ölçülür. Hareketin bozduğu pencerelerde sensör verisiyle düzeltme denenir, güvenilmeyenler atılır. Kalan sinyal yeterliyse nabız hesaplanır.</string>
     <string name="about_limits_title">Sınırlılıklar</string>
-    <string name="about_limits">Uygulama tıbbi cihaz değildir, teşhis koymaz ve doğruluğu henüz referans bir cihazla değerlendirilmemiştir. Bu sürüm yalnızca ham kamera sinyalini gösterir, nabız hesaplamaz.</string>
+    <string name="about_limits">Uygulama tıbbi cihaz değildir, teşhis koymaz ve doğruluğu henüz referans bir cihazla değerlendirilmemiştir. Kalite eşikleri deneyseldir. 60 saniyelik PRV, 5 dakikalık HRV ölçümünün yerini tutmaz.</string>
     <string name="about_privacy_title">Gizlilik</string>
-    <string name="about_privacy">Uygulama internet izni istemez ve hiçbir veriyi sunucuya göndermez. Kamera görüntüleri saklanmaz; her kareden yalnızca ortalama renk değerleri çıkarılır.</string>
+    <string name="about_privacy">Uygulama internet izni istemez ve hiçbir veriyi sunucuya göndermez. Kamera görüntüleri saklanmaz; her kareden yalnızca ortalama renk değerleri çıkarılır. Kaydettiğiniz sonuçlar yalnızca bu telefonda durur ve istediğiniz zaman silinebilir.</string>
     <string name="about_sources_title">Akademik kaynaklar</string>
     <string name="about_sources">Yan vd. (2017), 10.2196/mhealth.7275\nBae vd. (2022), 10.1038/s43856-022-00102-x\nMather vd. (2024), 10.3389/fdgth.2024.1326511\nZhang vd. (2015), 10.1109/TBME.2014.2359372\nLee vd. (2022), 10.1016/j.cmpb.2022.107126\nTsai vd. (2025), 10.1063/5.0256590\nCharlton vd. (2022), 10.1152/ajpheart.00392.2021</string>
     <string name="action_home">Ana Sayfaya Dön</string>
-    <string name="value_fps">%1$d kare/sn</string>
     <string name="value_percent">%%%1$d</string>
-    <string name="value_not_available_yet">Henüz eklenmedi</string>
 
     <string name="preparation_finger_no_flash">Parmak ucunuzla arka kamerayı tamamen kapatın ve elinizi parlak bir ışığa doğru tutun. Fazla baskı uygulamayın.</string>
     <string name="preparation_flash">Flaş</string>
@@ -95,7 +92,6 @@
     <string name="live_waiting_finger">Parmağınızı arka kameranın üzerine yerleştirin.</string>
     <string name="live_stabilizing">Parmak algılandı. Sabit tutun, kamera ışığa uyum sağlıyor.</string>
     <string name="live_measuring">Ölçüm sürüyor. Parmağınızı ve telefonu sabit tutun.</string>
-    <string name="live_recorded">Kayıt tamamlandı.</string>
     <string name="live_cancelled">Ölçüm durduruldu.</string>
     <string name="live_error_title">Ölçüm tamamlanamadı</string>
     <string name="live_restart">Tekrar Ölç</string>
@@ -115,14 +111,6 @@
     <string name="error_no_finger">Parmağınız algılanmadı. Kamerayı tamamen kapattığınızdan emin olup tekrar deneyin.</string>
     <string name="error_permission">Kamera izni verilmemiş. Geri dönüp izin verin.</string>
 
-    <string name="recording_title">Ham kayıt özeti</string>
-    <string name="recording_count">Örnek sayısı</string>
-    <string name="recording_duration">Süre</string>
-    <string name="recording_fps">Gerçek kare hızı</string>
-    <string name="recording_gap">En uzun boşluk</string>
-    <string name="recording_contact">Parmak teması olan kareler</string>
-    <string name="recording_saturated">Çok parlak kareler</string>
-    <string name="recording_next">Nabız hesaplama henüz eklenmedi. Bu kayıt saklanmaz.</string>
 
     <string name="preparation_motion">Hareket sensörü</string>
     <string name="motion_both">İvmeölçer ve jiroskop</string>
@@ -132,8 +120,60 @@
     <string name="motion_absent_title">Hareket ölçümü sınırlı</string>
     <string name="motion_no_gyroscope_info">Bu cihazda jiroskop yok. Hareket yalnızca ivmeölçerle değerlendirilir, dönme hareketleri fark edilmeyebilir.</string>
     <string name="motion_absent_info">Bu cihazda ivmeölçer yok. Hareketten kaynaklanan bozulmalar fark edilmeyebilir, telefonu özellikle sabit tutun.</string>
-    <string name="motion_level_low">Düşük</string>
-    <string name="motion_level_moderate">Orta</string>
-    <string name="motion_level_high">Yüksek</string>
+    <string name="level_low">Düşük</string>
+    <string name="level_moderate">Orta</string>
+    <string name="level_high">Yüksek</string>
     <string name="live_hold_still">Telefonu sabit tutun.</string>
+
+    <string name="action_dismiss">Vazgeç</string>
+    <string name="action_delete">Sil</string>
+    <string name="value_insufficient">Yetersiz veri</string>
+    <string name="export_done">Dosya kaydedildi.</string>
+    <string name="export_failed">Dosya kaydedilemedi. Başka bir konum seçin.</string>
+    <string name="live_analyzing">Kayıt tamamlandı, analiz ediliyor. Parmağınızı çekebilirsiniz.</string>
+
+    <string name="result_title">Ölçüm Sonucu</string>
+    <string name="result_invalid_title">Güvenilir sonuç alınamadı</string>
+    <string name="result_values_title">Değerler</string>
+    <string name="result_date">Tarih</string>
+    <string name="result_kind">Tür</string>
+    <string name="result_kind_baseline">Referans ölçümü</string>
+    <string name="result_mean_ppi">Ortalama atım aralığı (PPI)</string>
+    <string name="result_prv_missing">Nabız hızı değişkenliği (RMSSD, SDNN) için daha uzun kesintisiz ve daha temiz bir sinyal gerekiyor.</string>
+    <string name="result_quality_title">Ölçüm kalitesi</string>
+    <string name="result_quality_level">Kalite sınıfı</string>
+    <string name="result_valid_beats">Geçerli atım</string>
+    <string name="result_rejected_beats">Reddedilen atım</string>
+    <string name="result_coverage">Kullanılan kayıt oranı</string>
+    <string name="result_sqi_note">SQI deneysel bir skordur, doğruluk yüzdesi değildir.</string>
+    <string name="result_waveform_title">İşlenmiş PPG sinyali (en temiz bölüm)</string>
+    <string name="result_baseline_title">Kişisel referansa göre</string>
+    <string name="result_baseline_missing">Karşılaştırma için önce Kişisel Referans ekranından dinlenme ölçümleri alın.</string>
+    <string name="result_baseline_note">Fark tek başına stres veya hastalık göstergesi değildir. Hareket, kahve, uyku ve pek çok etken bu değerleri değiştirir.</string>
+    <string name="result_save">Kaydet</string>
+    <string name="result_saved">Kaydedildi</string>
+    <string name="baseline_similar">Benzer</string>
+    <string name="baseline_above">%1$d daha yüksek</string>
+    <string name="baseline_below">%1$d daha düşük</string>
+    <string name="baseline_start">Referans Ölçümü Al</string>
+    <string name="baseline_reset">Referansı Sıfırla</string>
+    <string name="baseline_reset_confirm">Kişisel referansınız sıfırlansın mı? Ölçümler geçmişte kalır ama referans için yeniden ölçüm almanız gerekir.</string>
+
+    <string name="invalid_low_quality">Sinyal nabzı ayırt edecek kadar temiz değildi. Parmağınızı hafifçe bastırarak kamerayı ve flaşı tamamen kapatıp tekrar deneyin.</string>
+    <string name="invalid_motion">Ölçüm sırasında çok hareket algılandı. Elinizi bir yere dayayıp tekrar deneyin.</string>
+    <string name="invalid_beats">Yeterli sayıda düzgün atım bulunamadı. Parmağınızı sabit tutarak tekrar deneyin.</string>
+    <string name="invalid_gaps">Kayıtta uzun kesintiler oluştu. Parmağınızı kaldırmadan tekrar deneyin.</string>
+    <string name="invalid_range">Bulunan ritim beklenen nabız aralığının dışında kaldı, bu yüzden gösterilmiyor. Tekrar deneyin.</string>
+    <string name="invalid_sampling">Kamera saniyede yeterince görüntü üretemedi. Diğer uygulamaları kapatıp tekrar deneyin.</string>
+
+    <string name="history_detail">Ayrıntılar</string>
+    <string name="history_invalid">Güvenilir sonuç yok</string>
+    <string name="history_trend_bpm">Kalp atım hızı eğilimi</string>
+    <string name="history_trend_rmssd">RMSSD eğilimi</string>
+    <string name="history_trend_range">Eskiden yeniye. En düşük %1$d, en yüksek %2$d.</string>
+    <string name="history_export">CSV Olarak Dışa Aktar</string>
+    <string name="history_delete">Bu Ölçümü Sil</string>
+    <string name="history_delete_confirm">Bu ölçüm kalıcı olarak silinsin mi?</string>
+    <string name="history_delete_all">Tüm Ölçümleri Sil</string>
+    <string name="history_delete_all_confirm">Bütün ölçümler kalıcı olarak silinsin mi? Kişisel referansınız da silinir.</string>
 </resources>

@@ -6,18 +6,20 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.mobileppgimu.domain.model.BaselineProfile
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.toRoute
+import com.mobileppgimu.domain.model.MeasurementKind
 import com.mobileppgimu.presentation.about.AboutScreen
 import com.mobileppgimu.presentation.baseline.BaselineScreen
 import com.mobileppgimu.presentation.history.HistoryScreen
+import com.mobileppgimu.presentation.history.MeasurementDetailScreen
 import com.mobileppgimu.presentation.history.MeasurementListViewModel
 import com.mobileppgimu.presentation.home.HomeScreen
 import com.mobileppgimu.presentation.measurement.LiveMeasurementScreen
 import com.mobileppgimu.presentation.measurement.MeasurementViewModel
 import com.mobileppgimu.presentation.measurement.PreparationScreen
 import com.mobileppgimu.presentation.theme.AppTheme
-import com.mobileppgimu.sensor.MotionSensors
-import com.mobileppgimu.sensor.PpgCamera
 import kotlinx.serialization.Serializable
 
 // Ekran adresleri. Metin yerine tip kullanıldığı için yanlış yazılan bir adres derlenmez.
@@ -25,13 +27,16 @@ import kotlinx.serialization.Serializable
 private object HomeRoute
 
 @Serializable
-private object PreparationRoute
+private data class PreparationRoute(val kind: MeasurementKind)
 
 @Serializable
-private object LiveMeasurementRoute
+private data class LiveMeasurementRoute(val kind: MeasurementKind)
 
 @Serializable
 private object HistoryRoute
+
+@Serializable
+private data class MeasurementDetailRoute(val id: String)
 
 @Serializable
 private object BaselineRoute
@@ -41,53 +46,71 @@ private object AboutRoute
 
 /**
  * Android ve iOS'un ortak giriş noktası: tema ve ekranlar arası geçiş haritası.
- * [camera] ve [motionSensors] platforma özel olduğu için dışarıdan verilir.
+ * Kamera, sensör ve veritabanı platforma özel olduğu için [container] dışarıdan verilir.
  */
 @Composable
-fun App(camera: PpgCamera, motionSensors: MotionSensors) {
+fun App(container: AppContainer) {
     AppTheme {
         val navController = rememberNavController()
-        val config = AppContainer.config
+        val config = container.config
+        val camera = container.camera
+        val motionSensors = container.motionSensors
+        // Geçmiş, sonuç ve referans ekranları aynı kayıt listesini paylaşır.
+        val listViewModel = viewModel {
+            MeasurementListViewModel(container.measurementRepository, config.requiredBaselineMeasurements)
+        }
         val goBack: () -> Unit = { navController.navigateUp() }
 
         NavHost(navController = navController, startDestination = HomeRoute) {
             composable<HomeRoute> {
-                val viewModel = viewModel { MeasurementListViewModel(AppContainer.measurementRepository) }
                 HomeScreen(
-                    viewModel = viewModel,
-                    onStartMeasurement = { navController.open(PreparationRoute) },
+                    viewModel = listViewModel,
+                    onStartMeasurement = { navController.open(PreparationRoute(MeasurementKind.NORMAL)) },
                     onOpenHistory = { navController.open(HistoryRoute) },
                     onOpenBaseline = { navController.open(BaselineRoute) },
                     onOpenAbout = { navController.open(AboutRoute) },
                 )
             }
-            composable<PreparationRoute> {
+            composable<PreparationRoute> { entry ->
+                val kind = entry.toRoute<PreparationRoute>().kind
                 PreparationScreen(
                     durationSeconds = config.durationSeconds,
                     hasCamera = camera.hasRearCamera,
                     hasFlash = camera.hasFlash,
                     hasAccelerometer = motionSensors.hasAccelerometer,
                     hasGyroscope = motionSensors.hasGyroscope,
-                    onBegin = { navController.open(LiveMeasurementRoute) },
+                    onBegin = { navController.open(LiveMeasurementRoute(kind)) },
                     onBack = goBack,
                 )
             }
-            composable<LiveMeasurementRoute> {
+            composable<LiveMeasurementRoute> { entry ->
+                val kind = entry.toRoute<LiveMeasurementRoute>().kind
+                val baseline by listViewModel.baseline.collectAsStateWithLifecycle()
                 LiveMeasurementScreen(
-                    viewModel = viewModel { MeasurementViewModel(camera, motionSensors, config) },
-                    durationSeconds = config.durationSeconds,
+                    viewModel = viewModel {
+                        MeasurementViewModel(camera, motionSensors, container.measurementRepository, config, kind)
+                    },
+                    config = config,
+                    baseline = baseline,
                     onHome = { navController.popBackStack(HomeRoute, inclusive = false) },
                     onBack = goBack,
                 )
             }
             composable<HistoryRoute> {
-                val viewModel = viewModel { MeasurementListViewModel(AppContainer.measurementRepository) }
-                HistoryScreen(viewModel = viewModel, onBack = goBack)
+                HistoryScreen(
+                    viewModel = listViewModel,
+                    onOpen = { navController.open(MeasurementDetailRoute(it)) },
+                    onBack = goBack,
+                )
+            }
+            composable<MeasurementDetailRoute> { entry ->
+                MeasurementDetailScreen(listViewModel, entry.toRoute<MeasurementDetailRoute>().id, config, goBack)
             }
             composable<BaselineRoute> {
                 BaselineScreen(
-                    profile = BaselineProfile.Empty,
+                    viewModel = listViewModel,
                     requiredCount = config.requiredBaselineMeasurements,
+                    onStart = { navController.open(PreparationRoute(MeasurementKind.BASELINE)) },
                     onBack = goBack,
                 )
             }

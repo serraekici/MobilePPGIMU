@@ -9,6 +9,10 @@ import platform.UIKit.UIApplication
 actual fun rememberCameraPermission(): CameraPermission =
     CameraPermission(status = CameraPermissionStatus.NOT_GRANTED, request = {}, openSettings = {})
 
+/** GEÇİCİ: Faz 8'de yazılacak. */
+@Composable
+actual fun rememberTextFileSaver(): (fileName: String, content: String) -> Unit = { _, _ -> }
+
 @Composable
 actual fun KeepScreenOn() {
     DisposableEffect(Unit) {
