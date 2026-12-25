@@ -60,6 +60,10 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.sqldelight.native)
         }
+        // Yapay sinyal üreteci hem birim testlerinde hem Android arayüz testinde kullanılır, uygulamaya girmez.
+        commonTest {
+            kotlin.srcDir("src/syntheticData/kotlin")
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

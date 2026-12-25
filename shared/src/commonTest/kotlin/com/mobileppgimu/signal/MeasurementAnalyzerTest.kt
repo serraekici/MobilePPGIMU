@@ -9,6 +9,7 @@ import com.mobileppgimu.domain.model.InvalidReason
 import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.model.MotionLevel
 import com.mobileppgimu.signal.analysis.MeasurementAnalyzer
+import com.mobileppgimu.signal.analysis.averageScore
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +37,16 @@ class MeasurementAnalyzerTest {
             assertTrue(result.signalQualityScore!! >= 80, result.summary())
             assertEquals(MotionLevel.LOW, result.motionLevel)
             assertTrue(result.windows.all { it.reference == FusionReference.NONE })
+        }
+    }
+
+    @Test
+    fun averageOfPerfectWindowsStaysWithinScale() {
+        // Pencere süreleri tam eşit olmadığında yuvarlama hatası ortalamayı 100'ün üstüne çıkarabiliyordu.
+        val window = analyzer.analyze(SyntheticSignal(1.2).recording()).windows.first()
+        for (count in 1..60) {
+            val windows = List(count) { window.copy(endNanos = window.startNanos + 9_966_666_667L + it * 33_333_333L) }
+            assertTrue(windows.averageScore { 100.0 } in 0.0..100.0)
         }
     }
 

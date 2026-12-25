@@ -20,9 +20,7 @@ fun MeasurementAnalyzer.compareMethods(recording: PpgRecording): List<MethodResu
             method = method,
             bpm = result.bpm,
             signalQualityScore = result.signalQualityScore,
-            qualityBeforeFusion = if (scored.isEmpty()) null
-            else scored.sumOf { it.qualityBeforeFusion.score * it.durationSeconds } /
-                scored.sumOf { it.durationSeconds },
+            qualityBeforeFusion = if (scored.isEmpty()) null else scored.averageScore { it.qualityBeforeFusion.score },
             validBeatCount = result.validBeatCount,
             rejectedBeatCount = result.rejectedBeatCount,
             coverage = result.coverage,

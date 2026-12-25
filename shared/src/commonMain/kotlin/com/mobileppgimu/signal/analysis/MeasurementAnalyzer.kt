@@ -334,8 +334,7 @@ class MeasurementAnalyzer(private val config: MeasurementConfig) {
             method = method,
             bpm = if (reason == null) meanPpi?.let { 60_000 / it } else null,
             meanPpiMs = if (reason == null) meanPpi else null,
-            signalQualityScore = scored.sumOf { it.quality.score * it.durationSeconds } /
-                scored.sumOf { it.durationSeconds },
+            signalQualityScore = scored.averageScore { it.quality.score },
             validBeatCount = validBeats,
             rejectedBeatCount = rejectedBeats,
             motionLevel = motionLevel,
@@ -410,3 +409,9 @@ class MeasurementAnalyzer(private val config: MeasurementConfig) {
         const val MIN_FUSION_GAIN = 2.0
     }
 }
+/**
+ * Pencerelerin süreyle ağırlıklı ortalama puanı. Ondalık yuvarlama, hepsi 100 olan pencerelerin ortalamasını
+ * 100,00000000000001 yapabilir; bu yüzden sonuç 0–100 aralığına sınırlanır.
+ */
+internal fun List<WindowAnalysis>.averageScore(score: (WindowAnalysis) -> Double): Double =
+    (sumOf { score(it) * it.durationSeconds } / sumOf { it.durationSeconds }).coerceIn(0.0, 100.0)
