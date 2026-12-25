@@ -24,6 +24,8 @@ import com.mobileppgimu.presentation.components.AppScreen
 import com.mobileppgimu.presentation.components.InfoCard
 import com.mobileppgimu.presentation.components.LabeledValue
 import com.mobileppgimu.presentation.components.SignalChart
+import com.mobileppgimu.presentation.experiment.ExperimentDraftContent
+import com.mobileppgimu.presentation.experiment.ExperimentViewModel
 import com.mobileppgimu.presentation.platform.KeepScreenOn
 import com.mobileppgimu.presentation.result.ResultContent
 import com.mobileppgimu.presentation.result.label
@@ -70,6 +72,8 @@ fun LiveMeasurementScreen(
     viewModel: MeasurementViewModel,
     config: MeasurementConfig,
     baseline: BaselineProfile,
+    /** Doluysa sonuç yerine yöntem karşılaştırması gösterilir. */
+    experiment: ExperimentViewModel?,
     onHome: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -111,7 +115,10 @@ fun LiveMeasurementScreen(
         if (state is MeasurementState.Error) {
             InfoCard(stringResource(Res.string.live_error_title)) { Text(state.reason.message()) }
         }
-        if (result != null) {
+        val recording = uiState.recording
+        if (result != null && recording != null && experiment != null) {
+            ExperimentDraftContent(experiment, recording)
+        } else if (result != null) {
             ResultContent(result, result.signalQualityScore?.let(config::qualityLevelOf), baseline)
         }
 
@@ -139,7 +146,7 @@ fun LiveMeasurementScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(Res.string.live_cancel)) }
         } else if (state != MeasurementState.Idle) {
-            if (result != null) {
+            if (result != null && experiment == null) {
                 Button(onClick = viewModel::save, enabled = !uiState.isSaved, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(if (uiState.isSaved) Res.string.result_saved else Res.string.result_save))
                 }

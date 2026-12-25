@@ -1,6 +1,10 @@
 package com.mobileppgimu.domain.export
 
+import com.mobileppgimu.domain.model.AccelerometerSample
+import com.mobileppgimu.domain.model.Experiment
+import com.mobileppgimu.domain.model.GyroscopeSample
 import com.mobileppgimu.domain.model.MeasurementResult
+import com.mobileppgimu.domain.model.PpgRecording
 import kotlin.time.Instant
 
 /**
@@ -32,3 +36,41 @@ fun measurementsToCsv(measurements: List<MeasurementResult>): String = csv(
         )
     },
 )
+/** Her satır bir deneydeki bir yöntemdir. */
+fun experimentsToCsv(experiments: List<Experiment>): String = csv(
+    header = listOf(
+        "deney", "zaman_utc", "senaryo", "cihaz", "algoritma_surumu", "referans_bpm", "referans_cihaz", "kare_hizi_hz",
+        "kare_kaybi", "yontem", "bpm", "sqi", "fuzyon_oncesi_sqi", "gecerli_atim", "reddedilen_atim", "kapsama",
+        "gecersizlik_nedeni", "analiz_ms",
+    ),
+    rows = experiments.flatMap { experiment ->
+        experiment.results.map {
+            listOf(
+                experiment.id, isoTime(experiment.timestampMillis), experiment.scenario, experiment.deviceName,
+                experiment.algorithmVersion, experiment.referenceBpm, experiment.referenceDevice,
+                experiment.samplingRateHz, experiment.frameLoss, it.method.code, it.bpm, it.signalQualityScore,
+                it.qualityBeforeFusion, it.validBeatCount, it.rejectedBeatCount, it.coverage, it.invalidReason,
+                it.analysisMillis,
+            )
+        }
+    },
+)
+
+/**
+ * Ham kayıt: `kanal` sütunu PPG'de RGB ortalamasını, IVME'de m/s², JIROSKOP'ta rad/s değerlerini ayırır.
+ * Görüntü içermez. Zamanlar kaydın ilk karesine göredir.
+ */
+fun recordingToCsv(recording: PpgRecording): String {
+    val start = recording.samples.first().timestampNanos
+    val ppg = recording.samples.mapIndexed { i, it ->
+        listOf(it.timestampNanos - start, "PPG", it.red, it.green, it.blue, recording.contacts[i])
+    }
+    val motion = recording.motion.map { sample ->
+        val (channel, vector) = when (sample) {
+            is AccelerometerSample -> "IVME" to sample.acceleration
+            is GyroscopeSample -> "JIROSKOP" to sample.angularVelocity
+        }
+        listOf(sample.timestampNanos - start, channel, vector.x, vector.y, vector.z, null)
+    }
+    return csv(listOf("zaman_ns", "kanal", "x_kirmizi", "y_yesil", "z_mavi", "temas"), ppg + motion)
+}

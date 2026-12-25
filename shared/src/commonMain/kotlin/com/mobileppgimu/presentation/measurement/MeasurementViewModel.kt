@@ -56,6 +56,8 @@ data class MeasurementUiState(
     /** Son 10 saniyenin deneysel kalitesi. Yeterli kayıt birikene kadar `null`. */
     val quality: QualityLevel? = null,
     val isSaved: Boolean = false,
+    /** Biten ham kayıt. Yalnızca bellekte durur, ekran kapanınca silinir. */
+    val recording: PpgRecording? = null,
 )
 
 /**
@@ -136,7 +138,10 @@ class MeasurementViewModel(
             )
         }
         _uiState.update {
-            it.copy(state = if (result.isValid) MeasurementState.Completed(result) else MeasurementState.PoorQuality(result))
+            it.copy(
+                state = if (result.isValid) MeasurementState.Completed(result) else MeasurementState.PoorQuality(result),
+                recording = recording,
+            )
         }
     }
 

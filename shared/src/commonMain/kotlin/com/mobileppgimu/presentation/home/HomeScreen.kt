@@ -19,6 +19,7 @@ import com.mobileppgimu.presentation.history.MeasurementListViewModel
 import com.mobileppgimu.resources.Res
 import com.mobileppgimu.resources.app_name
 import com.mobileppgimu.resources.disclaimer
+import com.mobileppgimu.resources.experiment_title
 import com.mobileppgimu.resources.home_about
 import com.mobileppgimu.resources.home_baseline
 import com.mobileppgimu.resources.home_description
@@ -36,6 +37,7 @@ fun HomeScreen(
     onStartMeasurement: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBaseline: () -> Unit,
+    onOpenExperiments: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
     val measurements by viewModel.measurements.collectAsStateWithLifecycle()
@@ -64,6 +66,9 @@ fun HomeScreen(
             }
         }
 
+        TextButton(onClick = onOpenExperiments, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.experiment_title))
+        }
         TextButton(onClick = onOpenAbout, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.home_about))
         }

@@ -1,6 +1,7 @@
 package com.mobileppgimu
 
 import android.content.Context
+import android.os.Build
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.mobileppgimu.data.database.PpgDatabase
 import com.mobileppgimu.domain.model.MeasurementConfig
@@ -28,4 +29,5 @@ fun createAppContainer(
     databaseDriver = AndroidSqliteDriver(PpgDatabase.Schema, context.applicationContext, databaseName),
     databaseDispatcher = Dispatchers.IO,
     config = config,
+    deviceName = "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})",
 )

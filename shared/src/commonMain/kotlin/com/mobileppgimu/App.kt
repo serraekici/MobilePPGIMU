@@ -12,6 +12,8 @@ import androidx.navigation.toRoute
 import com.mobileppgimu.domain.model.MeasurementKind
 import com.mobileppgimu.presentation.about.AboutScreen
 import com.mobileppgimu.presentation.baseline.BaselineScreen
+import com.mobileppgimu.presentation.experiment.ExperimentScreen
+import com.mobileppgimu.presentation.experiment.ExperimentViewModel
 import com.mobileppgimu.presentation.history.HistoryScreen
 import com.mobileppgimu.presentation.history.MeasurementDetailScreen
 import com.mobileppgimu.presentation.history.MeasurementListViewModel
@@ -22,15 +24,18 @@ import com.mobileppgimu.presentation.measurement.PreparationScreen
 import com.mobileppgimu.presentation.theme.AppTheme
 import kotlinx.serialization.Serializable
 
+/** Ölçümün hangi ekrandan başlatıldığı. */
+private enum class MeasurementMode { NORMAL, BASELINE, EXPERIMENT }
+
 // Ekran adresleri. Metin yerine tip kullanıldığı için yanlış yazılan bir adres derlenmez.
 @Serializable
 private object HomeRoute
 
 @Serializable
-private data class PreparationRoute(val kind: MeasurementKind)
+private data class PreparationRoute(val mode: MeasurementMode)
 
 @Serializable
-private data class LiveMeasurementRoute(val kind: MeasurementKind)
+private data class LiveMeasurementRoute(val mode: MeasurementMode)
 
 @Serializable
 private object HistoryRoute
@@ -40,6 +45,9 @@ private data class MeasurementDetailRoute(val id: String)
 
 @Serializable
 private object BaselineRoute
+
+@Serializable
+private object ExperimentRoute
 
 @Serializable
 private object AboutRoute
@@ -55,6 +63,9 @@ fun App(container: AppContainer) {
         val config = container.config
         val camera = container.camera
         val motionSensors = container.motionSensors
+        val experimentViewModel = viewModel {
+            ExperimentViewModel(container.experimentRepository, config, container.deviceName)
+        }
         // Geçmiş, sonuç ve referans ekranları aynı kayıt listesini paylaşır.
         val listViewModel = viewModel {
             MeasurementListViewModel(container.measurementRepository, config.requiredBaselineMeasurements)
@@ -65,26 +76,28 @@ fun App(container: AppContainer) {
             composable<HomeRoute> {
                 HomeScreen(
                     viewModel = listViewModel,
-                    onStartMeasurement = { navController.open(PreparationRoute(MeasurementKind.NORMAL)) },
+                    onStartMeasurement = { navController.open(PreparationRoute(MeasurementMode.NORMAL)) },
                     onOpenHistory = { navController.open(HistoryRoute) },
                     onOpenBaseline = { navController.open(BaselineRoute) },
+                    onOpenExperiments = { navController.open(ExperimentRoute) },
                     onOpenAbout = { navController.open(AboutRoute) },
                 )
             }
             composable<PreparationRoute> { entry ->
-                val kind = entry.toRoute<PreparationRoute>().kind
+                val mode = entry.toRoute<PreparationRoute>().mode
                 PreparationScreen(
                     durationSeconds = config.durationSeconds,
                     hasCamera = camera.hasRearCamera,
                     hasFlash = camera.hasFlash,
                     hasAccelerometer = motionSensors.hasAccelerometer,
                     hasGyroscope = motionSensors.hasGyroscope,
-                    onBegin = { navController.open(LiveMeasurementRoute(kind)) },
+                    onBegin = { navController.open(LiveMeasurementRoute(mode)) },
                     onBack = goBack,
                 )
             }
             composable<LiveMeasurementRoute> { entry ->
-                val kind = entry.toRoute<LiveMeasurementRoute>().kind
+                val mode = entry.toRoute<LiveMeasurementRoute>().mode
+                val kind = if (mode == MeasurementMode.BASELINE) MeasurementKind.BASELINE else MeasurementKind.NORMAL
                 val baseline by listViewModel.baseline.collectAsStateWithLifecycle()
                 LiveMeasurementScreen(
                     viewModel = viewModel {
@@ -92,6 +105,7 @@ fun App(container: AppContainer) {
                     },
                     config = config,
                     baseline = baseline,
+                    experiment = experimentViewModel.takeIf { mode == MeasurementMode.EXPERIMENT },
                     onHome = { navController.popBackStack(HomeRoute, inclusive = false) },
                     onBack = goBack,
                 )
@@ -110,7 +124,14 @@ fun App(container: AppContainer) {
                 BaselineScreen(
                     viewModel = listViewModel,
                     requiredCount = config.requiredBaselineMeasurements,
-                    onStart = { navController.open(PreparationRoute(MeasurementKind.BASELINE)) },
+                    onStart = { navController.open(PreparationRoute(MeasurementMode.BASELINE)) },
+                    onBack = goBack,
+                )
+            }
+            composable<ExperimentRoute> {
+                ExperimentScreen(
+                    viewModel = experimentViewModel,
+                    onStart = { navController.open(PreparationRoute(MeasurementMode.EXPERIMENT)) },
                     onBack = goBack,
                 )
             }

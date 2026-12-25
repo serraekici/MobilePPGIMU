@@ -2,8 +2,10 @@ package com.mobileppgimu
 
 import app.cash.sqldelight.db.SqlDriver
 import com.mobileppgimu.data.database.PpgDatabase
+import com.mobileppgimu.data.repository.SqlExperimentRepository
 import com.mobileppgimu.data.repository.SqlMeasurementRepository
 import com.mobileppgimu.domain.model.MeasurementConfig
+import com.mobileppgimu.domain.repository.ExperimentRepository
 import com.mobileppgimu.domain.repository.MeasurementRepository
 import com.mobileppgimu.sensor.MotionSensors
 import com.mobileppgimu.sensor.PpgCamera
@@ -22,7 +24,10 @@ class AppContainer(
     databaseDriver: SqlDriver,
     databaseDispatcher: CoroutineDispatcher,
     val config: MeasurementConfig,
+    /** Deney kayıtlarında hangi telefonun kullanıldığını belirtir. */
+    val deviceName: String,
 ) {
     private val database = PpgDatabase(databaseDriver)
     val measurementRepository: MeasurementRepository = SqlMeasurementRepository(database, databaseDispatcher)
+    val experimentRepository: ExperimentRepository = SqlExperimentRepository(database, databaseDispatcher)
 }

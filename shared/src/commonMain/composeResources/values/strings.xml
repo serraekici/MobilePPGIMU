@@ -176,4 +176,36 @@
     <string name="history_delete_confirm">Bu ölçüm kalıcı olarak silinsin mi?</string>
     <string name="history_delete_all">Tüm Ölçümleri Sil</string>
     <string name="history_delete_all_confirm">Bütün ölçümler kalıcı olarak silinsin mi? Kişisel referansınız da silinir.</string>
+
+    <string name="experiment_title">Yöntem Karşılaştırması</string>
+    <string name="experiment_what_title">Bu ekran ne yapar?</string>
+    <string name="experiment_what">Tek bir kayıt üzerinde beş yöntemi çalıştırır. Aynı anda başka bir cihazla nabız ölçerseniz yöntemlerin hatası da hesaplanır.</string>
+    <string name="method_a">yalnızca kamera sinyali</string>
+    <string name="method_b">ivmeölçerle düzeltme</string>
+    <string name="method_c">jiroskopla düzeltme</string>
+    <string name="method_d">harekete göre sensör seçen düzeltme</string>
+    <string name="method_e">önerilen sistem: D ve düşük kaliteli bölümlerin reddi</string>
+    <string name="experiment_start">Yeni Deney Kaydı</string>
+    <string name="experiment_running">Yöntemler çalıştırılıyor.</string>
+    <string name="experiment_summary_title">Özet (%1$d deney)</string>
+    <string name="experiment_summary_note">Hata her zaman geçerli sonuç sayısıyla birlikte okunmalıdır. Zor kayıtları reddeden bir yöntemin hatası düşük görünebilir.</string>
+    <string name="experiment_valid">Geçerli sonuç</string>
+    <string name="experiment_errors">MAE / RMSE / MAPE % (%1$d karşılaştırma)</string>
+    <string name="experiment_time">Analiz süresi</string>
+    <string name="experiment_quality_change">Füzyonla SQI değişimi</string>
+    <string name="experiment_scenario">Senaryo</string>
+    <string name="scenario_steady">Sabit telefon</string>
+    <string name="scenario_light_motion">Hafif hareket</string>
+    <string name="scenario_rotation">Kontrollü dönme</string>
+    <string name="scenario_contact">Parmak temasının değişmesi</string>
+    <string name="scenario_loss">Kısa veri kaybı</string>
+    <string name="scenario_quality">Düşük sinyal kalitesi</string>
+    <string name="experiment_reference">Referans nabız</string>
+    <string name="experiment_reference_help">Kayıt sırasında başka bir cihazda okuduğunuz ortalama nabız. Ölçmediyseniz boş bırakın.</string>
+    <string name="experiment_reference_bpm">Nabız (BPM)</string>
+    <string name="experiment_reference_invalid">30 ile 240 arasında bir sayı girin.</string>
+    <string name="experiment_reference_device">Referans cihaz</string>
+    <string name="experiment_save">Deneyi Kaydet</string>
+    <string name="experiment_export_raw">Ham Kaydı CSV Olarak Dışa Aktar</string>
+    <string name="experiment_delete_confirm">Bu deney kalıcı olarak silinsin mi?</string>
 </resources>
