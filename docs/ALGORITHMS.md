@@ -1,6 +1,7 @@
 # Algoritmalar
 
-> **Durum:** Bütün bölümler kodlandı ve sentetik verilerle test edildi. **Hiçbiri gerçek parmakla denenmedi.**
+> **Durum:** Bütün bölümler kodlandı ve sentetik verilerle test edildi. Uygulamayla gerçek parmaktan ölçüm
+> alınmadı; BPM ve SQI herkese açık gerçek kayıtlarla değerlendirildi ([sonuçlar](RESULTS.md)).
 > Bütün eşikler `MeasurementConfig` içindedir ve deneyseldir.
 
 "Köken" satırı üç değerden birini alır: **standart yöntem**, **literatürden esinlenme**, **tasarım tercihi**.

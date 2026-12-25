@@ -9,8 +9,10 @@ akademik bir araştırma uygulaması.
 
 ## Mevcut durum
 
-Uygulamanın Android sürümü baştan sona kodlandı ve emülatörde **yapay sinyalle** test edildi. **Gerçek parmakla ölçüm henüz
-denenmedi**, doğruluğu bilinmiyor. Ayrıntı: [docs/PROGRESS.md](docs/PROGRESS.md)
+Uygulamanın Android sürümü baştan sona kodlandı ve emülatörde **yapay sinyalle** test edildi. **Uygulamayla gerçek
+parmaktan ölçüm henüz alınmadı.** Analiz kodu herkese açık gerçek kayıtlarla değerlendirildi: parmakta 30 kişi, 1926 kayıt için
+kalite F1 0,62; kayıtların %31'inde nabız gösterildi ve bunlarda MAE 8,1 BPM ([docs/RESULTS.md](docs/RESULTS.md)).
+Ayrıntı: [docs/PROGRESS.md](docs/PROGRESS.md)
 
 | Özellik | Durum |
 | --- | --- |
@@ -55,7 +57,7 @@ Bkz. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Sınırlılıklar
 
-- Ölçüm doğruluğu henüz hiçbir referans cihazla değerlendirilmedi.
+- Uygulamanın kendi ölçümleri henüz referans cihazla karşılaştırılmadı; füzyonun gerçek etkisi bilinmiyor.
 - Eşikler ve parametreler deneysel başlangıç değerleridir.
 - 60 saniyelik PRV, 5 dakikalık HRV ölçümünün yerini tutmaz. Uygulama stres veya hastalık teşhisi koymaz.
 
@@ -66,6 +68,7 @@ Bkz. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 [Algoritmalar](docs/ALGORITHMS.md) ·
 [Plan](docs/DEVELOPMENT_PLAN.md) ·
 [Test planı](docs/TEST_PLAN.md) ·
+[Sonuçlar](docs/RESULTS.md) ·
 [Deney protokolü](docs/EXPERIMENT_PROTOCOL.md) ·
 [Kaynaklar](docs/REFERENCES.md) ·
 [İlerleme](docs/PROGRESS.md)

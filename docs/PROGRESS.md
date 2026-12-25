@@ -19,7 +19,8 @@ Son güncelleme: 25 Aralık 2026
 
 | Kontrol | Sonuç |
 | --- | --- |
-| `:shared:testAndroidHostTest` | 72 test, 0 hata (sentetik veri) |
+| `:shared:testAndroidHostTest` | 73 test: 72 geçti, 1 atlandı (veri klasörü isteyen değerlendirme) |
+| Gerçek kayıtlarla değerlendirme (BUT PPG v2, 30 kişi, 1926 parmak kaydı) | F1 0,62; kapsama %31; MAE 8,1 BPM. Bkz. [RESULTS.md](RESULTS.md) |
 | `:androidApp:assembleDebug`, `:androidApp:lintDebug`, `:shared:compileKotlinIosArm64` | Başarılı |
 | `MeasurementFlowTest`, Pixel 8a emülatörü (Android 16) | 4 test, 0 hata (sentetik kamera ve sensör) |
 | Aynı emülatörde kamera ve sensör kullanımı | Ölçümde açılıyor; iptalde ve arka plana geçince kapanıyor |
