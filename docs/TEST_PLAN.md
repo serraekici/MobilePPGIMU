@@ -9,16 +9,24 @@ Komut: `.\gradlew.bat :shared:testAndroidHostTest`
 | Konu | Faz | Durum |
 | --- | --- | --- |
 | Vektör büyüklüğü, yapılandırma, kalite sınıfı, ölçüm durumları | 1 | Yazıldı |
-| Bellek içi repository ve liste ViewModel'i | 1 | Yazıldı |
+| Veritabanı (kayıt, silme, dosyayı yeniden açma), CSV, liste ViewModel'i | 7 | Yazıldı |
 | YUV → RGB, parmak algılama, örnekleme hızı, grafik ölçekleme | 2 | Yazıldı |
 | Ölçüm durum geçişleri; iptal, hata ve zaman aşımında kameranın kapanması (sahte kamera) | 2 | Yazıldı |
-| Hareket sınıflandırması, eksik jiroskop | 3 | Bekliyor |
-| Senkronizasyon, filtre, tepe tespiti, BPM | 4 | Bekliyor |
-| SQI, adaptif filtre, geri dönüş kuralı | 5 | Bekliyor |
-| RMSSD, SDNN, kişisel referans | 6 | Bekliyor |
+| Hareket sınıflandırması, eksik jiroskop, saat eşleme | 3 | Yazıldı |
+| Senkronizasyon, filtre, tepe tespiti, BPM | 4 | Yazıldı |
+| SQI, adaptif filtre, geri dönüş kuralı, 144 hareketli kayıt | 5 | Yazıldı |
+| RMSSD, SDNN, kişisel referans | 6 | Yazıldı |
+| MAE, RMSE, MAPE, A–E karşılaştırması | 8 | Yazıldı |
 
-Faz 4 için sentetik sinyaller: 1 Hz = 60, 1,2 Hz = 72, 1,5 Hz = 90 ve 2 Hz = 120 BPM. Bunlara kontrollü gürültü,
-hareket artefaktı, eksik örnek ve düzensiz zaman damgası eklenecek.
+Sentetik sinyaller: 1 Hz = 60, 1,2 Hz = 72, 1,5 Hz = 90 ve 2 Hz = 120 BPM. Bunlara kontrollü gürültü,
+hareket artefaktı, eksik örnek ve düzensiz zaman damgası eklenir.
+
+## Arayüz testleri (emülatör veya telefon)
+
+Komut: `.\gradlew.bat :androidApp:connectedDebugAndroidTest` (test sonunda uygulamayı ve kayıtlarını cihazdan siler)
+
+`MeasurementFlowTest`, sahte kamera ve sensörle ölçüm → sonuç → kaydetme → geçmiş → silme, referans oluşturma ve sıfırlama,
+yöntem karşılaştırması ve gürültülü sinyalin reddi akışlarını dener.
 
 ## Fonksiyonel testler (cihazda, elle)
 

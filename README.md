@@ -9,21 +9,24 @@ akademik bir araştırma uygulaması.
 
 ## Mevcut durum
 
-**Faz 2: kamera ve ham PPG.** Uygulama kameradan 60 saniyelik ham sinyal kaydeder ve çizer. Nabız hesaplamaz ve
-fiziksel cihazda henüz doğrulanmadı.
-Ayrıntı: [docs/PROGRESS.md](docs/PROGRESS.md)
+Uygulamanın Android sürümü baştan sona kodlandı ve emülatörde **yapay sinyalle** test edildi. **Gerçek parmakla ölçüm henüz
+denenmedi**, doğruluğu bilinmiyor. Ayrıntı: [docs/PROGRESS.md](docs/PROGRESS.md)
 
 | Özellik | Durum |
 | --- | --- |
-| Ana ekran, hazırlık, canlı ölçüm, geçmiş, kişisel referans, hakkında | Var |
-| Kamera izni, flaş, parmak algılama, canlı ham PPG grafiği | Var, fiziksel cihaz testi bekliyor |
-| IMU, BPM, SQI, füzyon, PRV | Planlandı (Faz 3–6) |
-| Sonuç ekranı, kalıcı kayıt, CSV | Planlandı (Faz 7) |
-| Deneysel stres analizi | Yalnızca yeterli veri olursa (Faz 9) |
+| Kamera, flaş, parmak algılama, ivmeölçer, jiroskop | Var, fiziksel cihaz testi bekliyor |
+| BPM, PPI, sinyal kalitesi (SQI), hareket düzeltme, PRV | Var, sentetik sinyalle test edildi |
+| Sonuç, geçmiş, eğilim grafikleri, kişisel referans, CSV, silme | Var |
+| Beş yöntemin (A–E) aynı kayıtta karşılaştırılması | Var, gerçek deney yapılmadı |
+| iOS | Kotlin kodu derlendi; uygulama derlenmedi ve çalıştırılmadı |
+| Stres analizi | Geliştirilmedi, etiketli veri yok |
 
+![Sentetik sinyalle ekran görüntüleri](docs/images/ekranlar-sentetik.png)
+
+*Ekranlardaki değerler yapay sinyalden gelir, insan ölçümü değildir.*
 ## Teknolojiler
 
-Kotlin Multiplatform, Compose Multiplatform (Material 3), Coroutines ve StateFlow, Gradle Kotlin DSL.
+Kotlin Multiplatform, Compose Multiplatform (Material 3), CameraX, SQLDelight, Coroutines ve StateFlow, Gradle Kotlin DSL.
 Sürümler: [gradle/libs.versions.toml](gradle/libs.versions.toml)
 
 ## Kurulum ve Android'de çalıştırma (Windows)
@@ -43,7 +46,7 @@ Fiziksel telefon için Geliştirici seçeneklerinden **USB hata ayıklama** aç�
 
 ## iOS
 
-iOS derlemesi macOS ve Xcode gerektirir ve henüz yapılmadı. Bkz. [iosApp/README.md](iosApp/README.md)
+iOS uygulaması macOS ve Xcode gerektirir ve henüz derlenmedi. Bkz. [iosApp/README.md](iosApp/README.md)
 
 ## Mimari
 
@@ -54,7 +57,7 @@ Bkz. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 - Ölçüm doğruluğu henüz hiçbir referans cihazla değerlendirilmedi.
 - Eşikler ve parametreler deneysel başlangıç değerleridir.
-- Kayıtlar şimdilik bellekte tutulur ve uygulama kapanınca silinir.
+- 60 saniyelik PRV, 5 dakikalık HRV ölçümünün yerini tutmaz. Uygulama stres veya hastalık teşhisi koymaz.
 
 ## Belgeler
 

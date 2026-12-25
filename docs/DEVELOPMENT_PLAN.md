@@ -1,6 +1,6 @@
 # Geliştirme planı
 
-Her faz sonunda rapor verilir ve sonraki faza proje sahibinin onayıyla geçilir.
+Faz 3–9, proje sahibinin 25 Aralık 2026 tarihli isteğiyle ara onay beklenmeden geliştirildi. Fiziksel cihaz testi en sona bırakıldı.
 Güncel durum: [PROGRESS.md](PROGRESS.md)
 
 | Faz | Kapsam | Başarı kriteri |
@@ -29,5 +29,5 @@ Güncel durum: [PROGRESS.md](PROGRESS.md)
 
 ## Ertelenen kararlar
 
-- **Veritabanı (Faz 7):** SQLDelight ve Room KMP, o günkü Kotlin sürümüyle uyumlarına göre karşılaştırılacak.
 - **Pozlama ve beyaz dengesi kilidi:** Kodlandı; sinyali iyileştirip iyileştirmediği fiziksel cihazda karşılaştırılacak.
+- **Eşikler:** Parmak, hareket ve SQI eşikleri ilk gerçek kayıtlardan sonra gözden geçirilecek.

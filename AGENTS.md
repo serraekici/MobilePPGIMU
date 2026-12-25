@@ -11,7 +11,8 @@ Proje sahibi kodu ve algoritmaları öğrenmek de istiyor: açıklamaları Türk
 
 ## Çalışma biçimi
 
-- Fazları sırayla geliştir (`docs/DEVELOPMENT_PLAN.md`). Bir faz bitince raporla ve sonraki faz için **onay bekle**.
+- Fazları sırayla geliştir (`docs/DEVELOPMENT_PLAN.md`). Proje sahibi 25 Aralık 2026'da kalan
+  fazların ara onay beklenmeden bitirilmesini istedi; fiziksel cihaz testi en sonda. Test edilmeyeni öyle işaretle.
 - Proje sahibi bu repository'ye commit ve push izni verdi (22 Aralık 2026). Geri dönmek kolay olsun diye küçük ve
   anlamlı commit'ler at. Her fazı kendi dalında geliştir (ör. `faz-1-altyapi`); `main` dalına onayla birleştir.
 - Çalışan kodu gereksiz yere silme veya yeniden yapılandırma. Kritik mimari değişiklikten önce gerekçesini açıkla.
@@ -54,6 +55,7 @@ Proje sahibi kodu ve algoritmaları öğrenmek de istiyor: açıklamaları Türk
 .\gradlew.bat :androidApp:assembleDebug        # APK derle
 .\gradlew.bat :shared:testAndroidHostTest      # birim testleri
 .\gradlew.bat :androidApp:installDebug         # bağlı cihaza kur
+.\gradlew.bat :androidApp:connectedDebugAndroidTest  # arayüz testleri; uygulamayı ve kayıtlarını siler
 ```
 
 Sürümler `gradle/libs.versions.toml` içindedir ve birbirine bağlıdır; uyumluluğu kontrol etmeden yükseltme.

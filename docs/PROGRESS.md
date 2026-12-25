@@ -1,19 +1,39 @@
 # İlerleme
 
-Son güncelleme: 22 Aralık 2026
+Son güncelleme: 25 Aralık 2026
 
-| Faz | Durum |
+| Faz | Kod | Doğrulama |
+| --- | --- | --- |
+| 1 – Kurulum ve mimari | Tamam | Emülatör |
+| 2 – Kamera ve PPG | Tamam | **Fiziksel cihaz bekliyor** |
+| 3 – IMU | Tamam | Birim testi, emülatör; **fiziksel cihaz bekliyor** |
+| 4 – Sinyal işleme ve BPM | Tamam | Sentetik sinyal |
+| 5 – Kalite ve füzyon | Tamam | Sentetik sinyal |
+| 6 – PRV ve kişisel referans | Tamam | Sentetik sinyal, emülatör |
+| 7 – Sonuç ekranları ve veritabanı | Tamam | Birim testi, emülatör |
+| 8 – A–E karşılaştırması | Tamam | Sentetik sinyal; **gerçek deney yapılmadı** |
+| 8 – iOS | Yazıldı | Yalnızca Kotlin derlendi; **uygulama derlenmedi** |
+| 9 – Deneysel stres analizi | **Geliştirilmedi** | Etiketli veri yok |
+
+## Son doğrulama
+
+| Kontrol | Sonuç |
 | --- | --- |
-| 1 – Kurulum ve mimari | Tamamlandı ve `main` dalına birleştirildi |
-| 2 – Kamera ve PPG | Kod tamamlandı, **fiziksel cihaz doğrulaması bekliyor** |
-| 3 – IMU | Başlanmadı |
-| 4 – Sinyal işleme ve BPM | Başlanmadı |
-| 5 – Kalite ve füzyon | Başlanmadı |
-| 6 – PRV ve kişisel referans | Başlanmadı |
-| 7 – Sonuç ekranları ve veritabanı | Başlanmadı |
-| 8 – Deneysel değerlendirme ve iOS | Başlanmadı |
-| 9 – Deneysel stres analizi | Başlanmadı |
+| `:shared:testAndroidHostTest` | 72 test, 0 hata (sentetik veri) |
+| `:androidApp:assembleDebug`, `:androidApp:lintDebug`, `:shared:compileKotlinIosArm64` | Başarılı |
+| `MeasurementFlowTest`, Pixel 8a emülatörü (Android 16) | 4 test, 0 hata (sentetik kamera ve sensör) |
+| Aynı emülatörde kamera ve sensör kullanımı | Ölçümde açılıyor; iptalde ve arka plana geçince kapanıyor |
 
+Testler iki gerçek hatayı ortaya çıkardı ve ikisi de düzeltildi: saf gürültüden BPM üretilmesi ve kusursuz sinyalde SQI
+ortalamasının yuvarlama yüzünden 100'ü aşıp uygulamayı kapatması.
+
+## Fiziksel cihazda yapılacaklar
+
+- [ ] Gerçek parmaktan PPG görünmesi, flaşın açılıp her durumda kapanması, ısınma.
+- [ ] Parmak, hareket ve SQI eşiklerinin gerçek kayıtlarla gözden geçirilmesi.
+- [ ] Gerçek kare hızı, sensör hızı ve kamera–sensör saatlerinin eşlenmesi.
+- [ ] Referans cihazla A–E deneyleri (bkz. [deney protokolü](EXPERIMENT_PROTOCOL.md)).
+- [ ] CSV dosyasının kaydedilmesi, koyu tema, ekran döndürme, jiroskopsuz veya flaşsız cihaz.
 ## Faz 2
 
 **Tamamlanan**
