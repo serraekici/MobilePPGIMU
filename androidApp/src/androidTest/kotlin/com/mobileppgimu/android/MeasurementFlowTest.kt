@@ -31,6 +31,8 @@ import java.io.File
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +50,7 @@ class MeasurementFlowTest {
 
     private fun show(source: SyntheticSignal) {
         val recording = source.recording()
+        val cameraTime = MutableStateFlow(Long.MIN_VALUE)
         val camera = object : PpgCamera {
             override val hasRearCamera = true
             override val hasFlash = true
@@ -56,6 +59,7 @@ class MeasurementFlowTest {
             // Gerçek zamandan hızlı oynatılır; ölçüm süresi zaman damgalarından hesaplandığı için sonuç değişmez.
             override fun frames(): Flow<PpgFrame> = flow {
                 recording.samples.forEachIndexed { i, sample ->
+                    cameraTime.value = sample.timestampNanos
                     emit(PpgFrame(sample, saturatedFraction = 0.0))
                     if (i % 4 == 0) delay(1)
                 }
@@ -65,7 +69,13 @@ class MeasurementFlowTest {
         val motion = object : MotionSensors {
             override val hasAccelerometer = true
             override val hasGyroscope = true
-            override fun samples(): Flow<MotionSample> = flow { recording.motion.forEach { emit(it) } }
+            override fun samples(): Flow<MotionSample> = flow {
+                // Hareket örnekleri, gerçekte olduğu gibi kamerayla aynı zamanda ilerler.
+                for (sample in recording.motion) {
+                    cameraTime.first { it >= sample.timestampNanos }
+                    emit(sample)
+                }
+            }
         }
         rule.runOnUiThread {
             val container = createAppContainer(
@@ -108,6 +118,8 @@ class MeasurementFlowTest {
         measure("Ölçümü Başlat")
         waitFor("Kaydet")
         text("72 BPM").assertIsDisplayed()
+        text("Düşük").performScrollTo() // Hareket seviyesi: sensör verisi analize ulaşmış.
+        text("72 BPM").performScrollTo()
         screenshot("2-sonuc")
         click("Kaydet")
         text("Kaydedildi").assertIsNotEnabled()
@@ -154,6 +166,8 @@ class MeasurementFlowTest {
         click("Yöntem Karşılaştırması")
         measure("Yeni Deney Kaydı")
         waitFor("Deneyi Kaydet")
+        // Yalnızca hareket sensörünü kullanan yöntemler doğru nabzı bulabilir.
+        text("72,0 BPM").performScrollTo()
         screenshot("5-deney-sonucu")
         rule.onNode(hasSetTextAction() and hasText("Nabız (BPM)")).performScrollTo().performTextInput("72")
         click("Deneyi Kaydet")

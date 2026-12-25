@@ -71,7 +71,7 @@
     <string name="about_sources_title">Akademik kaynaklar</string>
     <string name="about_sources">Yan vd. (2017), 10.2196/mhealth.7275\nBae vd. (2022), 10.1038/s43856-022-00102-x\nMather vd. (2024), 10.3389/fdgth.2024.1326511\nZhang vd. (2015), 10.1109/TBME.2014.2359372\nLee vd. (2022), 10.1016/j.cmpb.2022.107126\nTsai vd. (2025), 10.1063/5.0256590\nCharlton vd. (2022), 10.1152/ajpheart.00392.2021</string>
     <string name="action_home">Ana Sayfaya Dön</string>
-    <string name="value_percent">%%%1$d</string>
+    <string name="value_percent">%%1$d</string>
 
     <string name="preparation_finger_no_flash">Parmak ucunuzla arka kamerayı tamamen kapatın ve elinizi parlak bir ışığa doğru tutun. Fazla baskı uygulamayın.</string>
     <string name="preparation_flash">Flaş</string>
