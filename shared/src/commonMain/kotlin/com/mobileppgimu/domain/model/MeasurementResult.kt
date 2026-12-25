@@ -12,6 +12,9 @@ enum class InvalidReason {
     LOW_SAMPLING_RATE,
 }
 
+/** Ölçümün amacı. Yalnızca [BASELINE] ölçümleri kişisel referansa katılır. */
+enum class MeasurementKind { NORMAL, BASELINE }
+
 /**
  * Tamamlanmış bir ölçümün özeti.
  *
@@ -35,6 +38,12 @@ data class MeasurementResult(
     val invalidReason: InvalidReason?,
     /** Deneylerin tekrarlanabilmesi için sonucu üreten algoritmanın sürümü. */
     val algorithmVersion: String,
+    val kind: MeasurementKind = MeasurementKind.NORMAL,
+    /** Sonucun dayandığı sinyalin kayıt süresine oranı (0–1). */
+    val coverage: Double = 0.0,
+    val samplingRateHz: Double? = null,
+    /** En kaliteli pencerenin işlenmiş nabız dalgası, −1…1 arasında. Yalnızca grafik içindir. */
+    val waveform: List<Double> = emptyList(),
 ) {
     /** Ayrı bir alan yerine türetilir; böylece "geçerli ama hata nedeni var" çelişkisi oluşamaz. */
     val isValid: Boolean

@@ -114,8 +114,11 @@ data class ProcessingConfig(
     val maxBpmDisagreement: Double = 0.1,
     /** Tek bir pencerenin nabzı genel sonuçtan en fazla bu oranda sapabilir. */
     val maxWindowBpmDeviation: Double = 0.25,
-    val qualityWeights: QualityWeights = QualityWeights(),
-    val nlms: NlmsConfig = NlmsConfig(),
+    /** PRV, BPM'den daha hassastır; bu yüzden daha çok veri, daha iyi kalite ve daha hızlı kamera ister. */
+    val minPrvIntervals: Int = 30,
+    val minPrvQuality: Double = 70.0,
+    val minPrvSamplingRateHz: Double = 25.0,
+    val qualityWeights: QualityWeights = QualityWeights(),    val nlms: NlmsConfig = NlmsConfig(),
 )
 
 /** SQI bileşenlerinin ağırlıkları. DENEYSEL tasarım tercihidir. */
