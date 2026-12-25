@@ -6,9 +6,11 @@ import com.mobileppgimu.domain.model.FingerContact
 import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
+import com.mobileppgimu.domain.model.MotionLevel
 import com.mobileppgimu.domain.model.PpgSample
 import com.mobileppgimu.domain.model.isActive
 import com.mobileppgimu.sensor.CameraPermissionException
+import com.mobileppgimu.sensor.MotionSensors
 import com.mobileppgimu.sensor.PpgCamera
 import com.mobileppgimu.sensor.PpgCameraException
 import com.mobileppgimu.signal.MeasurementSession
@@ -34,11 +36,14 @@ data class MeasurementUiState(
     val contact: FingerContact? = null,
     /** Grafikte gösterilen son saniyelerin ham örnekleri. */
     val recentSamples: List<PpgSample> = emptyList(),
+    /** Hareket sensörü yoksa veya veri henüz gelmediyse `null`. */
+    val motionLevel: MotionLevel? = null,
 )
 
 /** Kamera akışını [MeasurementSession] ile işler ve ekranın çizeceği durumu yayımlar. */
 class MeasurementViewModel(
     private val camera: PpgCamera,
+    private val motionSensors: MotionSensors,
     private val config: MeasurementConfig,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MeasurementUiState())
@@ -56,6 +61,8 @@ class MeasurementViewModel(
             previous?.join() // Önceki ölçümün kamerası tamamen kapansın.
             val session = MeasurementSession(config)
             var exposureLocked = false
+            // İki akış da ana iş parçacığında işlenir, bu yüzden oturum için kilit gerekmez.
+            val motionJob = launch { motionSensors.samples().collect(session::onMotion) }
 
             camera.frames()
                 .failWhenFramesStop()
@@ -74,8 +81,10 @@ class MeasurementViewModel(
                         state = state,
                         contact = session.contact,
                         recentSamples = session.samples.takeLast(CHART_SECONDS * config.targetCameraFps),
+                        motionLevel = session.liveMotion()?.level,
                     )
                 }
+            motionJob.cancel()
         }
     }
 

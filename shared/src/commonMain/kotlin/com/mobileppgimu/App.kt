@@ -16,6 +16,7 @@ import com.mobileppgimu.presentation.measurement.LiveMeasurementScreen
 import com.mobileppgimu.presentation.measurement.MeasurementViewModel
 import com.mobileppgimu.presentation.measurement.PreparationScreen
 import com.mobileppgimu.presentation.theme.AppTheme
+import com.mobileppgimu.sensor.MotionSensors
 import com.mobileppgimu.sensor.PpgCamera
 import kotlinx.serialization.Serializable
 
@@ -38,10 +39,12 @@ private object BaselineRoute
 @Serializable
 private object AboutRoute
 
-/** Android ve iOS'un ortak giriş noktası: tema ve ekranlar arası geçiş haritası.
- * [camera] platforma özel olduğu için dışarıdan verilir. */
+/**
+ * Android ve iOS'un ortak giriş noktası: tema ve ekranlar arası geçiş haritası.
+ * [camera] ve [motionSensors] platforma özel olduğu için dışarıdan verilir.
+ */
 @Composable
-fun App(camera: PpgCamera) {
+fun App(camera: PpgCamera, motionSensors: MotionSensors) {
     AppTheme {
         val navController = rememberNavController()
         val config = AppContainer.config
@@ -63,13 +66,15 @@ fun App(camera: PpgCamera) {
                     durationSeconds = config.durationSeconds,
                     hasCamera = camera.hasRearCamera,
                     hasFlash = camera.hasFlash,
+                    hasAccelerometer = motionSensors.hasAccelerometer,
+                    hasGyroscope = motionSensors.hasGyroscope,
                     onBegin = { navController.open(LiveMeasurementRoute) },
                     onBack = goBack,
                 )
             }
             composable<LiveMeasurementRoute> {
                 LiveMeasurementScreen(
-                    viewModel = viewModel { MeasurementViewModel(camera, config) },
+                    viewModel = viewModel { MeasurementViewModel(camera, motionSensors, config) },
                     durationSeconds = config.durationSeconds,
                     onHome = { navController.popBackStack(HomeRoute, inclusive = false) },
                     onBack = goBack,

@@ -27,14 +27,19 @@ data class PpgSample(
     val blue: Double,
 )
 
+/** İki hareket sensörünün ortak yönü. Sensörler farklı hız ve zamanlarda veri üretir. */
+sealed interface MotionSample {
+    val timestampNanos: Long
+}
+
 /** İvmeölçer örneği, birim m/s². Yer çekimi etkisini de içerir. */
 data class AccelerometerSample(
-    val timestampNanos: Long,
+    override val timestampNanos: Long,
     val acceleration: Vector3,
-)
+) : MotionSample
 
 /** Jiroskop örneği (açısal hız), birim rad/s. */
 data class GyroscopeSample(
-    val timestampNanos: Long,
+    override val timestampNanos: Long,
     val angularVelocity: Vector3,
-)
+) : MotionSample

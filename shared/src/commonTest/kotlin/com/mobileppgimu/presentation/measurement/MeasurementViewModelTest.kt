@@ -3,8 +3,13 @@ package com.mobileppgimu.presentation.measurement
 import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
+import com.mobileppgimu.domain.model.AccelerometerSample
+import com.mobileppgimu.domain.model.MotionLevel
+import com.mobileppgimu.domain.model.MotionSample
 import com.mobileppgimu.domain.model.PpgFrame
+import com.mobileppgimu.domain.model.Vector3
 import com.mobileppgimu.sensor.CameraPermissionException
+import com.mobileppgimu.sensor.MotionSensors
 import com.mobileppgimu.sensor.PpgCamera
 import com.mobileppgimu.sensor.PpgCameraException
 import com.mobileppgimu.syntheticFinger
@@ -57,6 +62,22 @@ class MeasurementViewModelTest {
         }
     }
 
+    /** Hareketsiz duran telefon gibi yalnızca yer çekimi üreten sahte sensör. */
+    private class FakeMotion : MotionSensors {
+        var isOpen = false
+        override val hasAccelerometer = true
+        override val hasGyroscope = false
+        override fun samples(): Flow<MotionSample> = flow {
+            var index = 0L
+            while (true) {
+                emit(AccelerometerSample(index++ * 100_000_000L, Vector3(0.0, 0.0, 9.81)))
+                delay(100)
+            }
+        }.onStart { isOpen = true }.onCompletion { isOpen = false }
+    }
+
+    private val motion = FakeMotion()
+
     private val steadyFinger = flow {
         var frame = 0L
         while (true) {
@@ -65,7 +86,7 @@ class MeasurementViewModelTest {
         }
     }
 
-    private fun viewModel(camera: PpgCamera) = MeasurementViewModel(camera, MeasurementConfig())
+    private fun viewModel(camera: PpgCamera) = MeasurementViewModel(camera, motion, MeasurementConfig())
 
     @Test
     fun completesAndClosesCamera() = runTest(dispatcher) {
@@ -74,11 +95,13 @@ class MeasurementViewModelTest {
         viewModel.start()
         advanceTimeBy(10_000)
         assertIs<MeasurementState.Measuring>(viewModel.uiState.value.state)
-        assertTrue(camera.isOpen && camera.lockRequested)
+        assertTrue(camera.isOpen && camera.lockRequested && motion.isOpen)
+        assertEquals(MotionLevel.LOW, viewModel.uiState.value.motionLevel)
 
         advanceTimeBy(60_000)
         assertIs<MeasurementState.Recorded>(viewModel.uiState.value.state)
-        assertFalse(camera.isOpen)
+        runCurrent()
+        assertFalse(camera.isOpen || motion.isOpen)
         assertTrue(viewModel.uiState.value.recentSamples.isNotEmpty())
     }
 

@@ -16,6 +16,13 @@ import com.mobileppgimu.resources.flash_absent
 import com.mobileppgimu.resources.flash_absent_info
 import com.mobileppgimu.resources.flash_absent_title
 import com.mobileppgimu.resources.flash_present
+import com.mobileppgimu.resources.motion_absent_info
+import com.mobileppgimu.resources.motion_absent_title
+import com.mobileppgimu.resources.motion_accelerometer_only
+import com.mobileppgimu.resources.motion_both
+import com.mobileppgimu.resources.motion_gyroscope_only
+import com.mobileppgimu.resources.motion_no_gyroscope_info
+import com.mobileppgimu.resources.motion_none
 import com.mobileppgimu.resources.permission_blocked
 import com.mobileppgimu.resources.permission_blocked_info
 import com.mobileppgimu.resources.permission_blocked_title
@@ -28,6 +35,7 @@ import com.mobileppgimu.resources.preparation_finger
 import com.mobileppgimu.resources.preparation_finger_no_flash
 import com.mobileppgimu.resources.preparation_finger_title
 import com.mobileppgimu.resources.preparation_flash
+import com.mobileppgimu.resources.preparation_motion
 import com.mobileppgimu.resources.preparation_open_settings
 import com.mobileppgimu.resources.preparation_permission
 import com.mobileppgimu.resources.preparation_status_title
@@ -43,6 +51,8 @@ fun PreparationScreen(
     durationSeconds: Int,
     hasCamera: Boolean,
     hasFlash: Boolean,
+    hasAccelerometer: Boolean,
+    hasGyroscope: Boolean,
     onBegin: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -68,6 +78,15 @@ fun PreparationScreen(
                 Text(stringResource(Res.string.flash_absent_info))
             }
         }
+        if (!hasAccelerometer || !hasGyroscope) {
+            InfoCard(stringResource(Res.string.motion_absent_title)) {
+                Text(
+                    stringResource(
+                        if (hasAccelerometer) Res.string.motion_no_gyroscope_info else Res.string.motion_absent_info,
+                    ),
+                )
+            }
+        }
         InfoCard(stringResource(Res.string.preparation_still_title)) {
             Text(stringResource(Res.string.preparation_still))
         }
@@ -79,6 +98,17 @@ fun PreparationScreen(
             LabeledValue(
                 stringResource(Res.string.preparation_flash),
                 stringResource(if (hasFlash) Res.string.flash_present else Res.string.flash_absent),
+            )
+            LabeledValue(
+                stringResource(Res.string.preparation_motion),
+                stringResource(
+                    when {
+                        hasAccelerometer && hasGyroscope -> Res.string.motion_both
+                        hasAccelerometer -> Res.string.motion_accelerometer_only
+                        hasGyroscope -> Res.string.motion_gyroscope_only
+                        else -> Res.string.motion_none
+                    },
+                ),
             )
             LabeledValue(
                 stringResource(Res.string.preparation_permission),

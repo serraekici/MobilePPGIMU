@@ -29,6 +29,7 @@ data class MeasurementConfig(
     /** İlk kareden sonra bu süre boyunca kare gelmezse hata verilir. */
     val frameTimeoutSeconds: Int = 5,
     val fingerThresholds: FingerThresholds = FingerThresholds(),
+    val motionThresholds: MotionThresholds = MotionThresholds(),
 ) {
     init {
         require(durationSeconds > 0) { "Ölçüm süresi pozitif olmalı" }
@@ -79,6 +80,17 @@ data class FingerThresholds(
     val minRedShare: Double = 0.5,
     /** Piksellerin bu oranından fazlası doymuşsa nabız dalgasının tepesi kesilebilir. */
     val maxSaturatedFraction: Double = 0.5,
+)
+
+/**
+ * Hareket sınıflandırma eşikleri. DENEYSEL.
+ * İvme (m/s²) ve açısal hız (rad/s) farklı birimlerdedir; bu yüzden toplanmaz, her biri kendi eşiğine bölünür.
+ */
+data class MotionThresholds(
+    val moderateAcceleration: Double = 0.25,
+    val highAcceleration: Double = 1.2,
+    val moderateRotation: Double = 0.15,
+    val highRotation: Double = 1.0,
 )
 
 enum class QualityLevel { LOW, MEDIUM, HIGH }

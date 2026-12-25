@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mobileppgimu.domain.model.FingerContact
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
+import com.mobileppgimu.domain.model.MotionLevel
 import com.mobileppgimu.domain.model.PpgRecording
 import com.mobileppgimu.domain.model.isActive
 import com.mobileppgimu.presentation.components.AppScreen
@@ -40,6 +41,7 @@ import com.mobileppgimu.resources.live_cancel
 import com.mobileppgimu.resources.live_cancelled
 import com.mobileppgimu.resources.live_error_title
 import com.mobileppgimu.resources.live_finger
+import com.mobileppgimu.resources.live_hold_still
 import com.mobileppgimu.resources.live_measuring
 import com.mobileppgimu.resources.live_motion
 import com.mobileppgimu.resources.live_preparing
@@ -53,6 +55,9 @@ import com.mobileppgimu.resources.live_stabilizing
 import com.mobileppgimu.resources.live_status_title
 import com.mobileppgimu.resources.live_title
 import com.mobileppgimu.resources.live_waiting_finger
+import com.mobileppgimu.resources.motion_level_high
+import com.mobileppgimu.resources.motion_level_low
+import com.mobileppgimu.resources.motion_level_moderate
 import com.mobileppgimu.resources.recording_contact
 import com.mobileppgimu.resources.recording_count
 import com.mobileppgimu.resources.recording_duration
@@ -101,6 +106,9 @@ fun LiveMeasurementScreen(
             )
         }
         Text(state.message(), style = MaterialTheme.typography.titleMedium)
+        if (state.isActive && uiState.motionLevel == MotionLevel.HIGH) {
+            Text(stringResource(Res.string.live_hold_still), color = MaterialTheme.colorScheme.error)
+        }
 
         when (state) {
             is MeasurementState.Recorded -> RecordingCard(state.recording)
@@ -124,7 +132,7 @@ fun LiveMeasurementScreen(
             val notYet = stringResource(Res.string.value_not_available_yet)
             InfoCard(stringResource(Res.string.live_status_title)) {
                 LabeledValue(stringResource(Res.string.live_finger), uiState.contact.label())
-                LabeledValue(stringResource(Res.string.live_motion), notYet)
+                LabeledValue(stringResource(Res.string.live_motion), uiState.motionLevel.label())
                 LabeledValue(stringResource(Res.string.live_quality), notYet)
             }
             OutlinedButton(
@@ -194,6 +202,16 @@ private fun FingerContact?.label(): String = stringResource(
         FingerContact.NONE -> Res.string.contact_none
         FingerContact.SATURATED -> Res.string.contact_saturated
         FingerContact.GOOD -> Res.string.contact_good
+    },
+)
+
+@Composable
+fun MotionLevel?.label(): String = stringResource(
+    when (this) {
+        null -> Res.string.value_no_data
+        MotionLevel.LOW -> Res.string.motion_level_low
+        MotionLevel.MODERATE -> Res.string.motion_level_moderate
+        MotionLevel.HIGH -> Res.string.motion_level_high
     },
 )
 

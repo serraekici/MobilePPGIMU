@@ -4,11 +4,14 @@ import com.mobileppgimu.domain.model.FingerContact
 import com.mobileppgimu.domain.model.MeasurementConfig
 import com.mobileppgimu.domain.model.MeasurementError
 import com.mobileppgimu.domain.model.MeasurementState
+import com.mobileppgimu.domain.model.MotionAnalysisResult
+import com.mobileppgimu.domain.model.MotionSample
 import com.mobileppgimu.domain.model.PpgFrame
 import com.mobileppgimu.domain.model.PpgRecording
 import com.mobileppgimu.domain.model.PpgSample
 import com.mobileppgimu.signal.analysis.NANOS_PER_SECOND
 import com.mobileppgimu.signal.analysis.computeSamplingStats
+import com.mobileppgimu.signal.motion.MotionAnalyzer
 import com.mobileppgimu.signal.quality.FingerDetector
 
 /**
@@ -27,8 +30,10 @@ import com.mobileppgimu.signal.quality.FingerDetector
 class MeasurementSession(private val config: MeasurementConfig) {
     private val fingerDetector = FingerDetector(config.fingerThresholds)
     private val recorded = mutableListOf<PpgSample>()
-    private var touchingFrames = 0
-    private var saturatedFrames = 0
+    private val contacts = mutableListOf<FingerContact>()
+    private val motionAnalyzer = MotionAnalyzer(config.motionThresholds)
+    private val motionSamples = ArrayDeque<MotionSample>()
+    private var clocksAligned = true
     private var phaseStartNanos = 0L
     private var lastTouchNanos = 0L
     private var lastFrameNanos: Long? = null
@@ -49,6 +54,28 @@ class MeasurementSession(private val config: MeasurementConfig) {
      */
     var shouldLockExposure: Boolean = false
         private set
+
+    /**
+     * Hareket sensöründen gelen örneği saklar. Sensörler kameradan bağımsız hızda çalışır; eşleme burada
+     * değil, ölçüm bittikten sonra zaman damgalarıyla yapılır.
+     */
+    fun onMotion(sample: MotionSample) {
+        motionSamples.addLast(sample)
+        // Kayıt dışında yalnızca canlı göstergeye yetecek kadar veri tutulur.
+        if (state !is MeasurementState.Measuring) {
+            val oldest = sample.timestampNanos - LIVE_MOTION_SECONDS * NANOS_PER_SECOND
+            while (motionSamples.first().timestampNanos < oldest) motionSamples.removeFirst()
+        }
+    }
+
+    /** Son saniyelerin hareket seviyesi. Hareket sensörü yoksa `null`. */
+    fun liveMotion(): MotionAnalysisResult? {
+        val newest = motionSamples.lastOrNull()?.timestampNanos ?: return null
+        val recent = motionSamples.takeLastWhile {
+            newest - it.timestampNanos <= LIVE_MOTION_SECONDS * NANOS_PER_SECOND
+        }
+        return motionAnalyzer.analyze(recent)
+    }
 
     fun onFrame(frame: PpgFrame): MeasurementState {
         val now = frame.sample.timestampNanos
@@ -97,8 +124,8 @@ class MeasurementSession(private val config: MeasurementConfig) {
 
     private fun waitForFinger(now: Long) {
         recorded.clear()
-        touchingFrames = 0
-        saturatedFrames = 0
+        contacts.clear()
+        clocksAligned = true
         shouldLockExposure = false
         phaseStartNanos = now
         state = MeasurementState.WaitingForFinger
@@ -106,8 +133,8 @@ class MeasurementSession(private val config: MeasurementConfig) {
 
     private fun record(frame: PpgFrame, now: Long) {
         recorded += frame.sample
-        if (contact.isTouching) touchingFrames++
-        if (contact == FingerContact.SATURATED) saturatedFrames++
+        contacts += contact
+        clocksAligned = clocksAligned && frame.clockAligned
 
         val elapsedSeconds = ((now - phaseStartNanos) / NANOS_PER_SECOND).toInt()
         state = if (elapsedSeconds >= config.durationSeconds) {
@@ -115,8 +142,9 @@ class MeasurementSession(private val config: MeasurementConfig) {
                 PpgRecording(
                     samples = recorded.toList(),
                     stats = computeSamplingStats(recorded.map { it.timestampNanos }),
-                    contactFraction = touchingFrames.toDouble() / recorded.size,
-                    saturatedFrameFraction = saturatedFrames.toDouble() / recorded.size,
+                    contacts = contacts.toList(),
+                    motion = motionSamples.filter { it.timestampNanos in phaseStartNanos..now },
+                    clocksAligned = clocksAligned,
                 ),
             )
         } else {
@@ -126,5 +154,6 @@ class MeasurementSession(private val config: MeasurementConfig) {
 
     private companion object {
         const val NANOS_PER_MILLI = 1_000_000L
+        const val LIVE_MOTION_SECONDS = 2
     }
 }

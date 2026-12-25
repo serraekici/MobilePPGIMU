@@ -123,4 +123,17 @@
     <string name="recording_contact">Parmak teması olan kareler</string>
     <string name="recording_saturated">Çok parlak kareler</string>
     <string name="recording_next">Nabız hesaplama henüz eklenmedi. Bu kayıt saklanmaz.</string>
+
+    <string name="preparation_motion">Hareket sensörü</string>
+    <string name="motion_both">İvmeölçer ve jiroskop</string>
+    <string name="motion_accelerometer_only">Yalnızca ivmeölçer</string>
+    <string name="motion_gyroscope_only">Yalnızca jiroskop</string>
+    <string name="motion_none">Yok</string>
+    <string name="motion_absent_title">Hareket ölçümü sınırlı</string>
+    <string name="motion_no_gyroscope_info">Bu cihazda jiroskop yok. Hareket yalnızca ivmeölçerle değerlendirilir, dönme hareketleri fark edilmeyebilir.</string>
+    <string name="motion_absent_info">Bu cihazda ivmeölçer yok. Hareketten kaynaklanan bozulmalar fark edilmeyebilir, telefonu özellikle sabit tutun.</string>
+    <string name="motion_level_low">Düşük</string>
+    <string name="motion_level_moderate">Orta</string>
+    <string name="motion_level_high">Yüksek</string>
+    <string name="live_hold_still">Telefonu sabit tutun.</string>
 </resources>

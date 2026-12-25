@@ -6,6 +6,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
+import android.os.SystemClock
 import android.util.Range
 import android.util.Size
 import androidx.annotation.OptIn
@@ -33,6 +34,7 @@ import com.mobileppgimu.domain.model.PpgSample
 import com.mobileppgimu.presentation.platform.hasCameraPermission
 import com.mobileppgimu.signal.preprocessing.YuvImage
 import com.mobileppgimu.signal.preprocessing.YuvRoiAverager
+import com.mobileppgimu.signal.synchronization.CameraClockAligner
 import java.nio.ByteBuffer
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -194,6 +196,7 @@ private class CameraLifecycle : LifecycleOwner {
 /** Android'in [ImageProxy] nesnesini platformdan bağımsız [PpgFrame] değerine çevirir. */
 private class FrameExtractor {
     private val averager = YuvRoiAverager()
+    private val clock = CameraClockAligner()
 
     // Saniyede 30 kez yeni dizi ayırmamak için tamponlar yeniden kullanılır.
     private var y = ByteArray(0)
@@ -201,6 +204,11 @@ private class FrameExtractor {
     private var v = ByteArray(0)
 
     fun extract(image: ImageProxy): PpgFrame {
+        val timestamp = clock.align(
+            cameraTimestamp = image.imageInfo.timestamp,
+            sensorClockNow = SystemClock.elapsedRealtimeNanos(),
+            monotonicNow = System.nanoTime(),
+        )
         val (yPlane, uPlane, vPlane) = image.planes
         y = yPlane.buffer.copyInto(y)
         u = uPlane.buffer.copyInto(u)
@@ -220,8 +228,9 @@ private class FrameExtractor {
             ),
         )
         return PpgFrame(
-            sample = PpgSample(image.imageInfo.timestamp, color.red, color.green, color.blue),
+            sample = PpgSample(timestamp, color.red, color.green, color.blue),
             saturatedFraction = color.saturatedFraction,
+            clockAligned = clock.isAligned,
         )
     }
 

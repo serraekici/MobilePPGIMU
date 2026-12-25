@@ -2,16 +2,26 @@ package com.mobileppgimu
 
 import androidx.compose.ui.window.ComposeUIViewController
 import com.mobileppgimu.domain.model.MeasurementError
+import com.mobileppgimu.domain.model.MotionSample
 import com.mobileppgimu.domain.model.PpgFrame
+import com.mobileppgimu.sensor.MotionSensors
 import com.mobileppgimu.sensor.PpgCamera
 import com.mobileppgimu.sensor.PpgCameraException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import platform.UIKit.UIViewController
 
 /** iOS giriş noktası: Swift tarafı bu denetleyiciyi ekrana yerleştirir. */
 @Suppress("FunctionName", "unused")
-fun MainViewController(): UIViewController = ComposeUIViewController { App(UnavailablePpgCamera) }
+fun MainViewController(): UIViewController = ComposeUIViewController { App(UnavailablePpgCamera, UnavailableMotionSensors) }
+
+/** GEÇİCİ: Core Motion Faz 8'de yazılacak. */
+private object UnavailableMotionSensors : MotionSensors {
+    override val hasAccelerometer = false
+    override val hasGyroscope = false
+    override fun samples(): Flow<MotionSample> = emptyFlow()
+}
 
 /** GEÇİCİ: AVFoundation kamerası Faz 8'de yazılacak. O zamana kadar uygulama "kamera yok" der. */
 private object UnavailablePpgCamera : PpgCamera {
