@@ -1,13 +1,15 @@
 # iOS uygulaması
 
-Bu klasörde yalnızca Swift giriş kodu var. **Xcode projesi (`.xcodeproj`) henüz yok** ve
-buradaki kod derlenmedi; Windows üzerinde iOS uygulaması derlenemez.
+**Durum:** Kamera (AVFoundation), hareket sensörleri (Core Motion), izin ve dosya paylaşma kodları
+`shared/src/iosMain` içinde yazıldı ve Kotlin tarafı Windows'ta derlendi. Uygulamanın kendisi, Swift kodu ve
+`project.yml` **macOS'ta henüz derlenmedi, iPhone'da hiç çalıştırılmadı.**
 
-macOS'a geçildiğinde (Faz 8):
+macOS'ta derlemek için:
 
-1. Xcode'da `iosApp` adlı bir SwiftUI projesi oluşturulur ve `iOSApp.swift` eklenir.
-2. Derleme adımlarına `./gradlew :shared:embedAndSignAppleFrameworkForXcode` eklenir.
-3. `Info.plist` dosyasına kamera (`NSCameraUsageDescription`) ve gerekirse hareket
-   (`NSMotionUsageDescription`) açıklamaları ile Compose'un istediği
-   `CADisableMinimumFrameDurationOnPhone = YES` anahtarı yazılır.
-4. AVFoundation ve Core Motion kodları `shared/src/iosMain` içinde geliştirilir.
+1. Xcode, JDK 17+ ve [XcodeGen](https://github.com/yonaskolb/XcodeGen) kurulur (`brew install xcodegen`).
+2. Bu klasörde `xcodegen generate` çalıştırılır; `iosApp.xcodeproj` oluşur.
+3. Proje Xcode'da açılır, imzalama için bir geliştirici hesabı seçilir ve iPhone'a kurulur.
+   Simülatörde kamera ve flaş yoktur.
+
+İlk denemede kontrol edilecekler: kamera karelerinin gelmesi, flaşın açılıp her durumda kapanması, renk aralığı,
+zaman damgalarının Core Motion ile eşlenmesi ve CSV paylaşımı.

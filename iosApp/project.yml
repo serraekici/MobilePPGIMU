@@ -1,0 +1,30 @@
+# XcodeGen tanımı. macOS'ta "xcodegen generate" komutu bundan iosApp.xcodeproj üretir.
+# DOĞRULANMADI: Windows'ta hazırlandı, macOS üzerinde henüz çalıştırılmadı.
+name: iosApp
+options:
+  bundleIdPrefix: com.mobileppgimu
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: MobilePPGIMU
+        UILaunchScreen: {}
+        CADisableMinimumFrameDurationOnPhone: true
+        NSCameraUsageDescription: Nabız ölçümü için parmağınızdan geçen ışık kamerayla izlenir. Görüntüler kaydedilmez.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mobileppgimu.ios
+        ENABLE_USER_SCRIPT_SANDBOXING: false
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared -lsqlite3
+    preBuildScripts:
+      - name: Ortak Kotlin kodunu derle
+        script: cd "$SRCROOT/.." && ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false
