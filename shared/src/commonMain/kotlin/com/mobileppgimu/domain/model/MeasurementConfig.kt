@@ -30,6 +30,7 @@ data class MeasurementConfig(
     val frameTimeoutSeconds: Int = 5,
     val fingerThresholds: FingerThresholds = FingerThresholds(),
     val motionThresholds: MotionThresholds = MotionThresholds(),
+    val processing: ProcessingConfig = ProcessingConfig(),
 ) {
     init {
         require(durationSeconds > 0) { "Ölçüm süresi pozitif olmalı" }
@@ -91,6 +92,21 @@ data class MotionThresholds(
     val highAcceleration: Double = 1.2,
     val moderateRotation: Double = 0.15,
     val highRotation: Double = 1.0,
+)
+
+/** Kayıt sonrası sinyal işlemenin parametreleri. DENEYSEL tasarım tercihleridir. */
+data class ProcessingConfig(
+    /** Bundan uzun boşluk doldurulmaz; sinyal orada ikiye bölünür. */
+    val maxInterpolatedGapMillis: Int = 250,
+    /** Bundan kısa kesintisiz parça analiz edilmez. */
+    val minSegmentSeconds: Double = 5.0,
+    /** BPM için gereken en düşük gerçek kare hızı. */
+    val minSamplingRateHz: Double = 10.0,
+    /** Fizyolojik kabul edilen en kısa ve en uzun atım aralığı (yaklaşık 40–240 BPM). */
+    val minIntervalMillis: Double = 250.0,
+    val maxIntervalMillis: Double = 1_500.0,
+    /** Bir aralık, komşularının medyanından bu orandan fazla saparsa hatalı atım sayılır. */
+    val maxIntervalDeviation: Double = 0.25,
 )
 
 enum class QualityLevel { LOW, MEDIUM, HIGH }
